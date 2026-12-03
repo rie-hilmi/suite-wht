@@ -7,7 +7,9 @@
  *  - labels starting with "_" are helper columns and are never written (e.g. "_Key" to group rows into documents);
  *  - the document / item node SEQUENCE comes from the service type, in Coretax XSD order. Every node of the
  *    sequence is written - empty when the search has no value - so the file stays schema-valid. Columns that are
- *    not in the sequence are not written (reported as messages), so helper or debugging columns never leak.
+ *    not in the sequence are not written (reported as messages), so helper or debugging columns never leak;
+ *  - nested groups use paths: label / sequence entry "TransactionDocumentData/InvoiceNumber"; items can be placed
+ *    without a list wrapper with the sequence entry "<parent>/@items" (Retur Faktur Pajak Masukan layout).
  *
  * @NApiVersion 2.1
  * @NModuleScope SameAccount
@@ -29,6 +31,10 @@ define([], () => {
 
     const splitList = (text) => String(text || '').split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean);
 
+    /** "Name" or "Parent/Child" with valid XML names; the last segment may be @items in a sequence. */
+    const validPath = (path, inSequence) => String(path).split('/').every((seg, i, all) => NAME_RE.test(seg)
+        || (inSequence && seg === '@items' && i === all.length - 1 && i > 0));
+
     const isHelper = (label) => String(label).charAt(0) === '_';
     const isItem = (label) => String(label).indexOf(ITEM_PREFIX) === 0;
     const itemName = (label) => String(label).slice(ITEM_PREFIX.length).trim();
@@ -49,11 +55,12 @@ define([], () => {
             seen[l] = true;
             if (isHelper(l)) { return; }
             const name = isItem(l) ? itemName(l) : l;
-            if (!NAME_RE.test(name)) { errors.push(`Column label "${l}" is not a valid XML node name.`); }
+            if (!validPath(name)) { errors.push(`Column label "${l}" is not a valid XML node name (or path a/b).`); }
             if (isItem(l) && !st.itemNode) { errors.push(`Column "${l}" is an item column but the service type has no item node.`); }
         });
         const head = splitList(st.headSequence);
         const items = splitList(st.itemSequence);
+        head.concat(items).filter((n) => !validPath(n, true)).forEach((n) => errors.push(`Node "${n}" of the node sequence is not a valid XML node name (or path a/b).`));
         if (head.length) {
             labels.filter((l) => l && !isHelper(l) && !isItem(l) && head.indexOf(l) < 0)
                 .forEach((l) => warnings.push(`Column "${l}" is not in the document node sequence and is not exported.`));
@@ -104,28 +111,62 @@ define([], () => {
     /** Node names in output order: the configured sequence, or the column order when none is configured. */
     const orderOf = (sequence, available) => (sequence.length ? sequence : available);
 
+    const ITEMS_MARKER = '@items';
+
+    /**
+     * Renders one document. Sequence entries (and labels) may be paths: "TransactionDocumentData/InvoiceNumber" is
+     * written inside <TransactionDocumentData>; consecutive entries with the same parent share the element.
+     * The item nodes go where the sequence has the item list node (wrapper + items) or "<parent>/@items"
+     * (items directly inside <parent>, no wrapper); otherwise at the end of the document.
+     */
     const renderDocument = (doc, st, labels) => {
         const headSeq = splitList(st.headSequence);
         const itemSeq = splitList(st.itemSequence);
         const headNames = orderOf(headSeq, labels.filter((l) => l && !isHelper(l) && !isItem(l)));
         const itemNames = orderOf(itemSeq, labels.filter((l) => l && isItem(l)).map(itemName));
         const out = [`    <${st.docNode}>`];
-        const renderItems = () => {
-            if (!st.itemListNode || !st.itemNode) { return; }
-            out.push(`      <${st.itemListNode}>`);
-            doc.items.forEach((it) => {
-                out.push(`        <${st.itemNode}>`);
-                itemNames.forEach((n) => out.push(node(n, it[n], '          ')));
-                out.push(`        </${st.itemNode}>`);
-            });
-            out.push(`      </${st.itemListNode}>`);
+        const stack = [];
+        const pad = (depth) => ' '.repeat(6 + 2 * depth);
+        const openTo = (parents) => {
+            let common = 0;
+            while (common < stack.length && common < parents.length && stack[common] === parents[common]) { common++; }
+            while (stack.length > common) {
+                const closing = stack.pop();
+                out.push(`${pad(stack.length)}</${closing}>`);
+            }
+            while (stack.length < parents.length) {
+                out.push(`${pad(stack.length)}<${parents[stack.length]}>`);
+                stack.push(parents[stack.length]);
+            }
         };
         let itemsDone = false;
-        headNames.forEach((n) => {
-            if (n === st.itemListNode) { renderItems(); itemsDone = true; return; }
-            out.push(node(n, doc.head[n], '      '));
+        const writeItems = (parents, wrapper) => {
+            itemsDone = true;
+            if (!st.itemNode) { return; }
+            openTo(parents);
+            let depth = stack.length;
+            if (wrapper) { out.push(`${pad(depth)}<${wrapper}>`); depth++; }
+            doc.items.forEach((it) => {
+                out.push(`${pad(depth)}<${st.itemNode}>`);
+                itemNames.forEach((n) => out.push(node(n, it[n], pad(depth + 1))));
+                out.push(`${pad(depth)}</${st.itemNode}>`);
+            });
+            if (wrapper) { out.push(`${pad(depth - 1)}</${wrapper}>`); }
+        };
+        headNames.forEach((entry) => {
+            const parts = entry.split('/');
+            const leaf = parts.pop();
+            if (leaf === ITEMS_MARKER) { writeItems(parts, ''); return; }
+            if (st.itemListNode && entry === st.itemListNode) { writeItems(parts, leaf); return; }
+            openTo(parts);
+            out.push(node(leaf, doc.head[entry], pad(stack.length)));
         });
-        if (!itemsDone) { renderItems(); }
+        if (!itemsDone && st.itemListNode) {
+            const parts = st.itemListNode.split('/');
+            const wrapper = parts.pop();
+            writeItems(parts, wrapper);
+        }
+        openTo([]);
         out.push(`    </${st.docNode}>`);
         return out.join('\n');
     };

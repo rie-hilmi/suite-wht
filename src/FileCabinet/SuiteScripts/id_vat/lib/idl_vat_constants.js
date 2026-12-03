@@ -174,6 +174,7 @@ define(['../../id_wht/lib/idwht_constants'], (SHARED) => {
         KMK_REF: 'custbody_idl_kmk_ref',
         IDR_BASE_RATE: 'custbody_idl_idr_base_rate',
         DPP_IDR: 'custbody_idl_dpp_idr',
+        DPP_OTHER_IDR: 'custbody_idl_dpp_oth_idr',
         VAT_IDR: 'custbody_idl_vat_idr',
         PPNBM_IDR: 'custbody_idl_ppnbm_idr',
         VAT_TXN: 'custbody_idl_vat_txn',
@@ -233,15 +234,15 @@ define(['../../id_wht/lib/idwht_constants'], (SHARED) => {
      * direction: OUTPUT = PPN Keluaran (we issue the faktur), INPUT = PPN Masukan (we receive it).
      * isReturn:  credit memo / bill credit (Retur).
      * services:  default Service Type codes, first = default.
-     * reportable: false = no Coretax XML. Credit memos: Retur Pajak Keluaran is no longer reported (valid only up to
-     *             January 2026); the VAT reversal is still valued at Kurs KMK and adjusted in the GL.
+     * Returns: the service type follows the returned document (idl_vat_engine.applyReturnDefaults). A credit memo of
+     * a faktur keluaran is not reported (Retur Faktur Pajak Keluaran is no longer valid after January 2026).
      */
     const TRANSACTIONS = Object.freeze({
         invoice: { direction: 'OUTPUT', isReturn: false, sublists: ['item'], services: ['FK', 'DK'] },
         cashsale: { direction: 'OUTPUT', isReturn: false, sublists: ['item'], services: ['FK', 'DK'] },
-        creditmemo: { direction: 'OUTPUT', isReturn: true, sublists: ['item'], services: [], reportable: false },
+        creditmemo: { direction: 'OUTPUT', isReturn: true, sublists: ['item'], services: ['RDK'] },
         vendorbill: { direction: 'INPUT', isReturn: false, sublists: ['item', 'expense'], services: ['DM'] },
-        vendorcredit: { direction: 'INPUT', isReturn: true, sublists: ['item', 'expense'], services: ['RDM'] },
+        vendorcredit: { direction: 'INPUT', isReturn: true, sublists: ['item', 'expense'], services: ['RPM', 'RDM'] },
         salesorder: { direction: 'OUTPUT', isReturn: false, sublists: ['item'], services: [], preview: true }
     });
 

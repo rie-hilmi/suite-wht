@@ -7,9 +7,9 @@
  * they contain no account-specific internal IDs. Every column label is an XML node name (see idl_vat_xml.js).
  * Users can copy a search, change a formula or a label and point the service type to the copy - no code change.
  *
- * NOTE: the FK and DK layouts follow the Coretax files produced by the previous solution. The DM and RDM
- * layouts (root / list / document node names) must be checked against the Coretax import templates.
- * There is no Retur Pajak Keluaran (credit memo) document: it is no longer reported (valid only up to January 2026).
+ * Layouts: FK follows the Coretax files of the previous solution; DK, DM, RDK, RDM and RPM follow the DJP import
+ * templates. There is no Retur Faktur Pajak Keluaran: it is no longer reported (valid only up to January 2026); a
+ * credit memo is reported only as the retur of a Dokumen Lain Keluaran (RDK).
  *
  * @NApiVersion 2.1
  * @NModuleScope SameAccount
@@ -84,6 +84,8 @@ define([], () => {
                 text('[Item] STLG', num('custcol_idl_ppnbm_idr'))
             ]
         },
+        // Layouts below follow the DJP Coretax import templates (Dok Lain Keluaran / Masukan, Retur Dok Lain
+        // Keluaran / Masukan, Retur Faktur PM v1.1). Node order = column order.
         customsearch_idl_xml_dk: {
             title: 'IDL Coretax XML - Dokumen Lain Keluaran',
             filters: HEADER_FILTERS(['CustInvc', 'CashSale'], 'DK'),
@@ -94,14 +96,10 @@ define([], () => {
                 field('AdditionalInformation', 'custbody_idl_x_addinfo_c'),
                 text('DocumentNumber', 'NVL({custbody_idl_faktur_no},{tranid})'),
                 text('DocumentDate', "TO_CHAR(NVL({custbody_idl_vat_tp_date},{trandate}),'YYYY-MM-DD')"),
-                text('Reference', 'NVL({custbody_idl_ref_desc},{tranid})'),
-                field('SellerIDTKU', 'custbody_idl_x_seller_idtku'),
+                field('Reference', 'custbody_idl_ref_desc'),
                 field('BuyerTIN', 'custbody_idl_x_cp_tin'),
-                field('BuyerDocument', 'custbody_idl_x_cp_doc'),
-                field('BuyerDocumentNumber', 'custbody_idl_x_cp_docnum'),
                 field('BuyerName', 'custbody_idl_x_cp_name'),
                 field('BuyerAddress', 'custbody_idl_x_cp_address'),
-                field('BuyerIDTKU', 'custbody_idl_x_cp_idtku'),
                 text('TaxBase', absNum('custbody_idl_dpp_idr')),
                 text('VAT', absNum('custbody_idl_vat_idr')),
                 text('STLG', absNum('custbody_idl_ppnbm_idr'))
@@ -112,19 +110,36 @@ define([], () => {
             filters: HEADER_FILTERS(['VendBill'], 'DM'),
             columns: [
                 text('SpecialDocNo', 'NVL({custbody_idl_faktur_no},{tranid})'),
-                text('SpecialDocDate', "TO_CHAR(NVL({custbody_idl_vat_tp_date},{trandate}),'DD-MM-YYYY')"),
+                text('SpecialDocDate', "TO_CHAR(NVL({custbody_idl_vat_tp_date},{trandate}),'YYYY-MM-DD')"),
                 field('TrxType', 'custbody_idl_x_doc_trx_c'),
                 field('TrxCode', 'custbody_idl_x_trx_code_c'),
                 field('TrxDocument', 'custbody_idl_x_doc_type_c'),
-                text('TaxPeriodMonth', "TO_CHAR(NVL({custbody_idl_vat_tp_date},{trandate}),'MM')"),
+                text('TaxPeriodMonth', "TO_CHAR(NVL({custbody_idl_vat_tp_date},{trandate}),'FMMM')"),
                 text('TaxPeriodYear', "TO_CHAR(NVL({custbody_idl_vat_tp_date},{trandate}),'YYYY')"),
                 text('TotalTaxBase', absNum('custbody_idl_dpp_idr')),
                 text('TotalVAT', absNum('custbody_idl_vat_idr')),
                 text('TotalSTLG', absNum('custbody_idl_ppnbm_idr')),
                 field('SellerTin', 'custbody_idl_x_cp_tin'),
-                field('SellerIDTKU', 'custbody_idl_x_cp_idtku'),
-                field('SellerName', 'custbody_idl_x_cp_name'),
-                text('Creditable', "CASE WHEN {custbody_idl_creditable} = 'T' THEN 'Yes' ELSE 'No' END")
+                field('SellerName', 'custbody_idl_x_cp_name')
+            ]
+        },
+        customsearch_idl_xml_rdk: {
+            title: 'IDL Coretax XML - Retur Dokumen Lain Keluaran',
+            filters: HEADER_FILTERS(['CustCred'], 'RDK'),
+            columns: [
+                text('DocumentNumber', 'NVL({custbody_idl_faktur_no},{tranid})'),
+                field('ReturnDocumentNumber', 'custbody_idl_x_ref_no'),
+                field('TransactionType', 'custbody_idl_x_doc_trx_c'),
+                field('DocumentType', 'custbody_idl_x_doc_type_c'),
+                field('TransactionDetail', 'custbody_idl_x_trx_code_c'),
+                field('TransactionDocument', 'custbody_idl_x_doc_type_c'),
+                text('DocumentDate', "TO_CHAR(NVL({custbody_idl_vat_tp_date},{trandate}),'DD-MM-YYYY')"),
+                field('BuyerTIN', 'custbody_idl_x_cp_tin'),
+                field('BuyerTaxpayerName', 'custbody_idl_x_cp_name'),
+                field('BuyerAddress', 'custbody_idl_x_cp_address'),
+                text('ReturnTaxBase', absNum('custbody_idl_dpp_idr')),
+                text('ReturnVAT', absNum('custbody_idl_vat_idr')),
+                text('ReturnSTLG', absNum('custbody_idl_ppnbm_idr'))
             ]
         },
         customsearch_idl_xml_rdm: {
@@ -136,14 +151,52 @@ define([], () => {
                 field('TransactionType', 'custbody_idl_x_doc_trx_c'),
                 field('DocumentType', 'custbody_idl_x_doc_type_c'),
                 field('TransactionDetail', 'custbody_idl_x_trx_code_c'),
+                field('TransactionDocument', 'custbody_idl_x_doc_type_c'),
                 text('DocumentDate', "TO_CHAR(NVL({custbody_idl_vat_tp_date},{trandate}),'YYYY-MM-DD')"),
-                text('Period', "TO_CHAR(NVL({custbody_idl_vat_tp_date},{trandate}),'MM')"),
+                text('Period', "TO_CHAR(NVL({custbody_idl_vat_tp_date},{trandate}),'FMMM')"),
                 text('Year', "TO_CHAR(NVL({custbody_idl_vat_tp_date},{trandate}),'YYYY')"),
                 field('SellerTIN', 'custbody_idl_x_cp_tin'),
                 field('SellerTaxpayerName', 'custbody_idl_x_cp_name'),
                 text('ReturnTaxBase', absNum('custbody_idl_dpp_idr')),
                 text('ReturnVAT', absNum('custbody_idl_vat_idr')),
                 text('ReturnSTLG', absNum('custbody_idl_ppnbm_idr'))
+            ]
+        },
+        customsearch_idl_xml_rpm: {
+            title: 'IDL Coretax XML - Retur Faktur Pajak Masukan',
+            filters: [
+                ['type', 'anyof', 'VendCred'], 'AND',
+                ['mainline', 'is', 'F'], 'AND', ['taxline', 'is', 'F'], 'AND', ['cogs', 'is', 'F'], 'AND',
+                ['custcol_idl_vat_incl', 'is', 'T'], 'AND',
+                ['custbody_idl_vat_required', 'is', 'T'], 'AND',
+                ['custbody_idl_service_type.custrecord_idl_st_code', 'is', 'RPM']
+            ],
+            columns: [
+                field('TransactionDocumentData/InvoiceNumber', 'custbody_idl_x_ref_no'),
+                field('TransactionDocumentData/SellerTIN', 'custbody_idl_x_cp_tin'),
+                text('TransactionDocumentData/ReturnDate', "TO_CHAR(NVL({custbody_idl_vat_tp_date},{trandate}),'DD-MM-YYYY')"),
+                text('TransactionDocumentData/ReturnTaxBase', absNum('custbody_idl_dpp_idr')),
+                text('TransactionDocumentData/ReturnOtherTaxBase', absNum('custbody_idl_dpp_oth_idr')),
+                text('TransactionDocumentData/ReturnVAT', absNum('custbody_idl_vat_idr')),
+                text('TransactionDocumentData/ReturnSTLG', absNum('custbody_idl_ppnbm_idr')),
+                text('TransactionDetailsData/FooterRow/ReturnTaxBaseTotal', absNum('custbody_idl_dpp_idr')),
+                text('TransactionDetailsData/FooterRow/ReturnOtherTaxBaseTotal', absNum('custbody_idl_dpp_oth_idr')),
+                text('TransactionDetailsData/FooterRow/ReturnVATTotal', absNum('custbody_idl_vat_idr')),
+                text('TransactionDetailsData/FooterRow/ReturnSTLGTotal', absNum('custbody_idl_ppnbm_idr')),
+                field('[Item] Type', 'custcol_idl_goods_opt'),
+                text('[Item] Name', 'NVL({memo},{item})'),
+                field('[Item] Code', 'custcol_idl_goods_code'),
+                text('[Item] Quantity', 'TO_CHAR(NVL({custcol_idl_qty},0))'),
+                field('[Item] Unit', 'custcol_idl_unit_code'),
+                text('[Item] UnitPrice', num('custcol_idl_price_idr')),
+                text('[Item] STLGRate', 'TO_CHAR(ROUND(NVL({custcol_idl_ppnbm_rate},0),2))'),
+                text('[Item] ReturnQuantity', 'TO_CHAR(NVL({custcol_idl_qty},0))'),
+                text('[Item] ReturnDiscount', num('custcol_idl_disc_idr')),
+                text('[Item] ReturnTaxBase', num('custcol_idl_dpp_idr')),
+                text('[Item] ReturnOtherTaxBase', num('custcol_idl_dpp_oth_idr')),
+                text('[Item] ReturnOtherTaxBaseCheck', "'false'"),
+                text('[Item] ReturnVAT', num('custcol_idl_vat_idr')),
+                text('[Item] ReturnSTLG', num('custcol_idl_ppnbm_idr'))
             ]
         }
     };
@@ -154,6 +207,7 @@ define([], () => {
         .map((l) => (item ? l.slice(7) : l));
 
     const XSI = 'xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"';
+    const XSD = (name) => `xsi:noNamespaceSchemaLocation="${name}" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"`;
 
     const SERVICE_TYPES = [
         {
@@ -166,17 +220,31 @@ define([], () => {
         {
             code: 'DK', name: 'Dokumen Lain Keluaran', output: true, transactions: 'invoice,cashsale', search: 'customsearch_idl_xml_dk', sort: 20,
             root: 'SpecialDocBulk', list: 'ListOfSpecialDoc', doc: 'SpecialDoc',
-            headSequence: seqOf('customsearch_idl_xml_dk', false).join(', '), rootAttributes: XSI, tinInRoot: true
+            headSequence: seqOf('customsearch_idl_xml_dk', false).join(', '), rootAttributes: XSD('schema.xsd'), tinInRoot: true
         },
         {
             code: 'DM', name: 'Dokumen Lain Masukan', output: false, transactions: 'vendorbill', search: 'customsearch_idl_xml_dm', sort: 30,
-            root: 'InputSpecialDocBulk', list: 'ListOfInputSpecialDoc', doc: 'InputSpecialDoc',
-            headSequence: seqOf('customsearch_idl_xml_dm', false).join(', '), rootAttributes: XSI, tinInRoot: true
+            root: 'InputSpecialDocBulk', list: 'ListOfSpecialDoc', doc: 'SpecialDoc',
+            headSequence: seqOf('customsearch_idl_xml_dm', false).join(', '), rootAttributes: XSD('SpecialInput.xsd'), tinInRoot: true
+        },
+        {
+            code: 'RDK', name: 'Retur Dokumen Lain Keluaran', output: true, transactions: 'creditmemo', search: 'customsearch_idl_xml_rdk', sort: 40,
+            root: 'OutputSpecialDocReturn', list: 'OutputReturnDataList', doc: 'OutputReturnData',
+            headSequence: seqOf('customsearch_idl_xml_rdk', false).join(', '), rootAttributes: XSD('schema.xsd'), tinInRoot: true
         },
         {
             code: 'RDM', name: 'Retur Dokumen Lain Masukan', output: false, transactions: 'vendorcredit', search: 'customsearch_idl_xml_rdm', sort: 50,
-            root: 'InputTaxInvoiceReturn', list: 'InputReturnDataList', doc: 'InputReturnData',
-            headSequence: seqOf('customsearch_idl_xml_rdm', false).join(', '), rootAttributes: XSI, tinInRoot: true
+            root: 'InputSpecialDocReturn', list: 'InputReturnDataList', doc: 'InputReturnData',
+            headSequence: seqOf('customsearch_idl_xml_rdm', false).join(', '), rootAttributes: '', tinInRoot: true
+        },
+        {
+            code: 'RPM', name: 'Retur Faktur Pajak Masukan', output: false, transactions: 'vendorcredit', search: 'customsearch_idl_xml_rpm', sort: 60,
+            root: 'InputTaxInvoiceReturn', list: 'InputReturnDataList', doc: 'InputReturnData', item: 'Rows',
+            headSequence: seqOf('customsearch_idl_xml_rpm', false).filter((n) => n.indexOf('TransactionDocumentData/') === 0)
+                .concat(['TransactionDetailsData/@items'])
+                .concat(seqOf('customsearch_idl_xml_rpm', false).filter((n) => n.indexOf('TransactionDetailsData/') === 0)).join(', '),
+            itemSequence: seqOf('customsearch_idl_xml_rpm', true).join(', '),
+            rootAttributes: '', tinInRoot: true
         }
     ];
 

@@ -38,12 +38,12 @@
       <allowquickadd>F</allowquickadd>
       <applyformatting>F</applyformatting>
       <defaultchecked>F</defaultchecked>
-      <description>Short code used by scripts: FK = Faktur Keluaran, DK = Dokumen Lain Keluaran, DM = Dokumen Lain Masukan, RDM = Retur Dokumen Lain Masukan. (Retur Pajak Keluaran is no longer reported.)</description>
+      <description>Short code used by scripts: FK = Faktur Keluaran, DK = Dokumen Lain Keluaran, DM = Dokumen Lain Masukan, RDK / RDM = Retur Dokumen Lain Keluaran / Masukan, RPM = Retur Faktur Pajak Masukan. Retur Faktur Pajak Keluaran is no longer reported.</description>
       <displaytype>NORMAL</displaytype>
       <encryptatrest>F</encryptatrest>
       <fieldtype>TEXT</fieldtype>
       <globalsearch>F</globalsearch>
-      <help>Short code used by scripts: FK = Faktur Keluaran, DK = Dokumen Lain Keluaran, DM = Dokumen Lain Masukan, RDM = Retur Dokumen Lain Masukan. (Retur Pajak Keluaran is no longer reported.)</help>
+      <help>Short code used by scripts: FK = Faktur Keluaran, DK = Dokumen Lain Keluaran, DM = Dokumen Lain Masukan, RDK / RDM = Retur Dokumen Lain Keluaran / Masukan, RPM = Retur Faktur Pajak Masukan. Retur Faktur Pajak Keluaran is no longer reported.</help>
       <isformula>F</isformula>
       <ismandatory>T</ismandatory>
       <isparent>F</isparent>

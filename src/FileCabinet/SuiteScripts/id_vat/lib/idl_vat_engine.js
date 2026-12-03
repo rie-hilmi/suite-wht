@@ -88,6 +88,40 @@ define(['N/error', './idl_vat_constants', './idl_vat_config', './idl_vat_calc', 
     };
 
     /**
+     * Returns (credit memo, bill credit): the Coretax document follows the returned document.
+     *  - credit memo of a Dokumen Lain Keluaran (DK) -> RDK. Credit memo of a faktur keluaran: nothing is reported
+     *    (Retur Faktur Pajak Keluaran is no longer valid after January 2026; the buyer records the return).
+     *  - bill credit of a Dokumen Lain Masukan (DM) -> RDM; otherwise -> Retur Faktur Pajak Masukan (RPM), reported
+     *    when the returned bill carries the vendor's faktur number.
+     * @param {object} opts - {setRequired: default "Require Coretax Reporting" (new records), messages: string[]}
+     */
+    const applyReturnDefaults = (rec, opts) => {
+        const B = C.BODY;
+        const createdFrom = str(rec.getValue('createdfrom'));
+        if (!rec.getValue(B.RETURNED_TRAN) && !rec.getValue(B.RETURNED_MANUAL) && createdFrom) {
+            rec.setValue({ fieldId: B.RETURNED_TRAN, value: createdFrom });
+        }
+        const origin = config.getOrigin(rec.getValue(B.RETURNED_TRAN));
+        const stId = (code) => { const st = config.getServiceTypeByCode(code); return st ? st.id : ''; };
+        if (rec.type === 'creditmemo') {
+            if (origin && origin.serviceCode !== 'DK') {
+                rec.setValue({ fieldId: B.REQUIRED, value: false });
+                rec.setValue({ fieldId: B.SERVICE_TYPE, value: '' });
+                if (opts.messages) { opts.messages.push('Not reported to Coretax: Retur Faktur Pajak Keluaran is no longer valid; the buyer records the return.'); }
+                return;
+            }
+            if (!rec.getValue(B.SERVICE_TYPE)) { rec.setValue({ fieldId: B.SERVICE_TYPE, value: stId('RDK') }); }
+            if (opts.setRequired && origin) { rec.setValue({ fieldId: B.REQUIRED, value: !!origin.required }); }
+            return;
+        }
+        const code = origin && origin.serviceCode === 'DM' ? 'RDM' : 'RPM';
+        if (!rec.getValue(B.SERVICE_TYPE)) { rec.setValue({ fieldId: B.SERVICE_TYPE, value: stId(code) }); }
+        if (opts.setRequired && origin) {
+            rec.setValue({ fieldId: B.REQUIRED, value: code === 'RDM' ? !!origin.required : !!origin.fakturNumber });
+        }
+    };
+
+    /**
      * Processes a transaction record (user event newRecord, standard mode).
      * @param {object} rec
      * @param {object} ctx - {isCreate, isUi}
@@ -109,25 +143,20 @@ define(['N/error', './idl_vat_constants', './idl_vat_config', './idl_vat_calc', 
         const trandate = rec.getValue('trandate');
 
         // ---- 1. defaults that do not depend on amounts
-        if (txn.reportable === false) {
-            // No Coretax document for this transaction type: never flag it for reporting.
-            rec.setValue({ fieldId: B.REQUIRED, value: false });
-            rec.setValue({ fieldId: B.SERVICE_TYPE, value: '' });
+        const createdFrom = str(rec.getValue('createdfrom'));
+        if (txn.isReturn) {
+            applyReturnDefaults(rec, { setRequired: ctx.isCreate && !ctx.isUi, messages });
         } else if (ctx.isCreate && !ctx.isUi && txn.direction === 'OUTPUT' && !rec.getValue(B.REQUIRED)) {
             rec.setValue({ fieldId: B.REQUIRED, value: !!(setup.defaultRequired && (!cp || cp.vatRequired)) });
         }
         const required = !!rec.getValue(B.REQUIRED) && !txn.preview;
         if (!rec.getValue(B.TAXPOINT_DATE) && trandate) { rec.setValue({ fieldId: B.TAXPOINT_DATE, value: trandate }); }
         const tpIso = config.toIso(rec.getValue(B.TAXPOINT_DATE) || trandate);
-        if (!rec.getValue(B.SERVICE_TYPE) && txn.reportable !== false) {
+        if (!rec.getValue(B.SERVICE_TYPE) && !txn.isReturn) {
             const st = txn.services.map((code) => config.getServiceTypeByCode(code)).find(Boolean);
             if (st) { rec.setValue({ fieldId: B.SERVICE_TYPE, value: st.id }); }
         }
         const serviceType = config.getServiceType(rec.getValue(B.SERVICE_TYPE));
-        const createdFrom = str(rec.getValue('createdfrom'));
-        if (txn.isReturn && !rec.getValue(B.RETURNED_TRAN) && !rec.getValue(B.RETURNED_MANUAL) && createdFrom) {
-            rec.setValue({ fieldId: B.RETURNED_TRAN, value: createdFrom });
-        }
 
         // ---- 2. Rupiah values at Kurs KMK
         const cur = config.getCurrency(rec.getValue('currency'));
@@ -201,6 +230,7 @@ define(['N/error', './idl_vat_constants', './idl_vat_config', './idl_vat_calc', 
         rec.setValue({ fieldId: B.KMK_RATE, value: kmk });
         rec.setValue({ fieldId: B.KMK_REF, value: kmkRef });
         rec.setValue({ fieldId: B.DPP_IDR, value: T.dpp });
+        rec.setValue({ fieldId: B.DPP_OTHER_IDR, value: T.otherDpp });
         rec.setValue({ fieldId: B.VAT_IDR, value: T.vat });
         rec.setValue({ fieldId: B.PPNBM_IDR, value: T.ppnbm });
         rec.setValue({ fieldId: B.VAT_TXN, value: T.vatTxn });
@@ -311,6 +341,11 @@ define(['N/error', './idl_vat_constants', './idl_vat_config', './idl_vat_calc', 
             }
             if (txn.isReturn && !rec.getValue(B.RETURNED_TRAN) && !rec.getValue(B.RETURNED_MANUAL)) {
                 errors.push('A return needs the returned invoice or bill, or its faktur number.');
+            } else if (serviceType && serviceType.code === 'RPM' && !rec.getValue(B.RETURNED_MANUAL)) {
+                const origin = config.getOrigin(rec.getValue(B.RETURNED_TRAN));
+                if (!origin || !origin.fakturNumber) {
+                    errors.push("Retur Faktur Pajak Masukan needs the vendor's faktur number: enter it on the returned bill (Faktur Pajak Number) or in Returned Faktur Number (Manual).");
+                }
             }
         }
         if (errors.length) { fail(errors); }
@@ -318,5 +353,5 @@ define(['N/error', './idl_vat_constants', './idl_vat_config', './idl_vat_calc', 
         return { messages };
     };
 
-    return { process, readLines, defaultTrxCode, VAT_SIDE };
+    return { process, applyReturnDefaults, readLines, defaultTrxCode, VAT_SIDE };
 });

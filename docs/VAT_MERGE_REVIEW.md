@@ -45,7 +45,7 @@ Source: `sdf_conversion_549161.zip`. It holds 130 objects and 524 File Cabinet f
 | K3 | **Legacy NIK format** | Buyers with a NIK get `BuyerTin = 000000000000000` (15 zeros) and `BuyerName = NIK#NAMA#…`. That is the e-Faktur 3.x convention. Coretax uses 16-digit TINs, `BuyerDocument = National ID`, the NIK in `BuyerDocumentNumber`, and `BuyerIDTKU = NIK + 000000`. |
 | K4 | TIN cleaning | `REGEXP_REPLACE(..., '[-,.,a-z,A-Z]')` leaves spaces and slashes. The seller TIN (`subsidiary.taxidnum`) is not cleaned at all. Should be `REGEXP_REPLACE(x,'[^0-9]','')` and a 16-digit check. |
 | K5 | WAPU threshold | Hard-coded in a workflow field (Rp 10,000,000) and compared to `Total` **in transaction currency**. It should be in the Setup record and compared in IDR at Kurs KMK. |
-| K6 | Credit memo / retur | Coretax uses **Retur Pajak Keluaran** (its own XML). Check that the CM search (`rk_2`) produces the retur schema and references the original faktur number plus the 13/16-digit NSFP that Coretax issued. |
+| K6 | Returns follow the returned document. Credit memo of a **faktur keluaran**: not reported (Retur Faktur Pajak Keluaran is no longer valid after January 2026; the buyer records it). Credit memo of a **Dokumen Lain Keluaran** → RDK. Bill credit of a **Dokumen Lain Masukan** → RDM; any other bill credit → **Retur Faktur Pajak Masukan (RPM)**, required when the returned bill has the vendor's faktur number (it becomes `InvoiceNumber`). VAT of every return is still valued at Kurs KMK and adjusted in the GL. |
 | K7 | Down payment invoices | A DP invoice reports the **SO's lines** (`custbody_ps_ef_so.*`) with full gross. Under Coretax, the uang muka faktur must carry only the DP amount, and the final invoice must deduct earlier DPs. Please confirm this is handled by `custcol_ps_ef_gross` on the DP invoice. |
 | K8 | `CustomDoc` = DP code, `CustomDocMonthYear` = `' '` | For code 07/08 these fields should hold the supporting document number and period (e.g. PIB/PEB/SKB). A blank space may fail XSD validation. |
 
@@ -219,7 +219,7 @@ had it. Shared objects (setup, Kurs Pajak, tax identity, NITKU branches) now use
 | K4 | All TINs are digits-only and validated (16 / 22 digits; NITKU must start with the owner's NPWP). |
 | K5 | WAPU threshold in the IDL Setup (default 10,000,000), compared with DPP + VAT + PPnBM **in Rupiah**. |
 | K6 | **Retur Pajak Keluaran is no longer valid** (only up to January 2026, per your confirmation): credit memos are never flagged for Coretax reporting and have no service type; RDK was removed. Their VAT is still valued at Kurs KMK and adjusted in the GL. Bill credit → RDM; the returned bill defaults from Created From and its faktur number is in `custbody_idl_x_ref_no`. |
-| K7 | Down payment invoice: its own lines. Settlement invoice: the negative down-payment line is spread over the other lines as a discount (DPP reduced); the DP amounts are shown on the body. **Please confirm (open item 2).** |
+| K7 | Down payment invoice: its own lines. Settlement invoice: the negative down-payment line is spread over the other lines as a discount, so the DPP is reduced (otherwise the settlement faktur would carry the full amount). **Confirmed by you.** The DP amounts are shown on the body. |
 | K8 | `CustomDoc` / `CustomDocMonthYear` come from *Supporting Document Number / Period*; Kode Transaksi records can make them mandatory. |
 | D7 / IDWHT | `kursFor()` falls back to the exchange rate only when the subsidiary's base currency is IDR. |
 
@@ -243,7 +243,9 @@ have adjusted the input VAT account and a bill credit the output VAT account. It
 2. Custom GL plug-in: that custom-line amounts are in the **base currency** (the plug-in assumes so) and the 2.x
    line API (the plug-in supports both setter methods and properties).
 3. Legacy tax: line tax is read from `tax1amt` and the tax code from `taxcode`. SuiteTax is not supported.
-4. XML node names of **DM and RDM** against the Coretax import templates (FK and DK follow the files
-   produced by the previous solution). They are data on the service type: no code change needed.
+4. XML layouts: DK, DM, RDK, RDM and RPM are built from the DJP import templates you sent (checked tag by tag);
+   FK follows the files of the previous solution. In RDK / RDM both `DocumentType` and `TransactionDocument` are
+   filled with the Jenis Dokumen code, and RPM `Quantity` (original faktur quantity) is the returned quantity and
+   `ReturnOtherTaxBaseCheck` is `false`: please confirm.
 5. Default Kode Transaksi: customer → VAT code mapping → WAPU (03 above the threshold) → **04** (DPP Nilai Lain)
    or **01** for luxury goods. Please confirm this matches your tax adviser's reading of PER-1/PJ/2025.

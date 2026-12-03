@@ -127,15 +127,54 @@ test('IDR invoice in an IDR book posts no GL lines', () => {
     assert.equal(rec.body.custbody_idl_vat_idr, 110000);
 });
 
-test('credit memo: never reported to Coretax (Retur Pajak Keluaran no longer valid) but still adjusted at Kurs KMK', () => {
-    const engine = engineWith();
+const ST = { st1: { id: 'st1', code: 'FK', transactions: ['invoice'] }, sdk: { id: 'sdk', code: 'DK', transactions: ['invoice'] },
+    srdk: { id: 'srdk', code: 'RDK', name: 'Retur DK', transactions: ['creditmemo'] }, srpm: { id: 'srpm', code: 'RPM', name: 'Retur PM', transactions: ['vendorcredit'] },
+    srdm: { id: 'srdm', code: 'RDM', name: 'Retur DM', transactions: ['vendorcredit'] } };
+const stMocks = {
+    getServiceTypeByCode: (c) => Object.values(ST).find((s) => s.code === c) || null,
+    getServiceType: (id) => ST[id] || null
+};
+const returnOf = (type, origin) => {
+    const engine = engineWith(Object.assign({ getOrigin: () => origin }, stMocks));
     const rec = usdInvoice();
-    rec.type = 'creditmemo';
-    rec.body.custbody_idl_service_type = 'st1';
+    rec.type = type;
+    rec.body.createdfrom = 'orig1';
+    rec.body.custbody_idl_vat_required = false;
+    return { engine, rec };
+};
+
+test('credit memo of a faktur keluaran: not reported (Retur Faktur Pajak Keluaran no longer valid), still adjusted at Kurs KMK', () => {
+    const { engine, rec } = returnOf('creditmemo', { serviceCode: 'FK', required: true, fakturNumber: '04002600000000001' });
+    rec.body.custbody_idl_vat_required = true;
     engine.process(rec, { isCreate: true, isUi: true });
     assert.equal(rec.body.custbody_idl_vat_required, false);
     assert.equal(rec.body.custbody_idl_service_type, '');
-    assert.equal(rec.body.custbody_idl_vat_idr, 154000);
-    // Return of a sale: VAT debited, posted 165,000 vs 154,000 at KMK -> Cr VAT 11,000 / Dr KMK loss 11,000.
+    assert.equal(rec.body.custbody_idl_returned_tran, 'orig1');
+    assert.match(rec.body.custbody_idl_vat_msgs, /no longer valid/);
+    // Return of a sale: VAT debited, posted 165,000 vs 154,000 at KMK -> Cr output VAT 11,000 / Dr KMK loss 11,000.
     deq(JSON.parse(rec.body.custbody_idl_gl_lines).map((l) => [l.account, l.debit, l.credit]), [['vatOut', 0, 11000], ['loss', 11000, 0]]);
+});
+
+test('credit memo of a Dokumen Lain Keluaran: Retur Dokumen Lain Keluaran, reported like the original', () => {
+    const { engine, rec } = returnOf('creditmemo', { serviceCode: 'DK', required: true, fakturNumber: '' });
+    engine.process(rec, { isCreate: true, isUi: false });
+    assert.equal(rec.body.custbody_idl_service_type, 'srdk');
+    assert.equal(rec.body.custbody_idl_vat_required, true);
+});
+
+test('bill credit of a bill with a vendor faktur: Retur Faktur Pajak Masukan, faktur number as reference', () => {
+    const { engine, rec } = returnOf('vendorcredit', { serviceCode: '', required: false, fakturNumber: '04002500000348920' });
+    engine.process(rec, { isCreate: true, isUi: false });
+    assert.equal(rec.body.custbody_idl_service_type, 'srpm');
+    assert.equal(rec.body.custbody_idl_vat_required, true);
+    assert.equal(rec.body.custbody_idl_dpp_oth_idr, 1283333.33);
+});
+
+test('bill credit of a Dokumen Lain Masukan: RDM; Retur PM without vendor faktur number is rejected', () => {
+    const a = returnOf('vendorcredit', { serviceCode: 'DM', required: true, fakturNumber: '' });
+    a.engine.process(a.rec, { isCreate: true, isUi: false });
+    assert.equal(a.rec.body.custbody_idl_service_type, 'srdm');
+    const b = returnOf('vendorcredit', { serviceCode: '', required: false, fakturNumber: '' });
+    b.rec.body.custbody_idl_vat_required = true;
+    assert.throws(() => b.engine.process(b.rec, { isCreate: false, isUi: true }), /needs the vendor's faktur number/);
 });

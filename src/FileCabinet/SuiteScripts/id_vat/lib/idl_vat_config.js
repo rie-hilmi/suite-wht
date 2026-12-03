@@ -254,6 +254,19 @@ define(['N/search', 'N/query', 'N/cache', 'N/runtime', 'N/currency', './idl_vat_
         return out;
     };
 
+    /** Coretax data of a returned invoice / bill: {serviceCode, required, fakturNumber}. */
+    const getOrigin = (tranId) => {
+        if (!tranId) { return null; }
+        const key = `origin:${tranId}`;
+        if (memo[key] === undefined) {
+            const B = C.BODY;
+            const v = search.lookupFields({ type: search.Type.TRANSACTION, id: tranId, columns: [B.SERVICE_TYPE, B.REQUIRED, B.FAKTUR_NUMBER] });
+            const st = getServiceType(sel(v[B.SERVICE_TYPE]));
+            memo[key] = { serviceCode: st ? st.code : '', required: bool(v[B.REQUIRED]), fakturNumber: str(v[B.FAKTUR_NUMBER]).trim() };
+        }
+        return memo[key];
+    };
+
     /** Faktur number (or document number) of a referenced transaction. */
     const getReferenceNumber = (tranId) => {
         if (!tranId) { return ''; }
@@ -274,7 +287,7 @@ define(['N/search', 'N/query', 'N/cache', 'N/runtime', 'N/currency', './idl_vat_
     return {
         clearCache, isOneWorld, getSetups, getSetup, getMappings, getServiceTypes, getServiceType, getServiceTypeByCode,
         getTrxCodes, getTrxCode, getTrxCodeByCode, getAddInfo, getDocTrxCode, getDocTypeCode, getSubsidiaryBranchNitku,
-        getCounterparty, getItems, getGoods, getUnits, getReferenceNumber, getIdrToBaseRate,
+        getCounterparty, getItems, getGoods, getUnits, getOrigin, getReferenceNumber, getIdrToBaseRate,
         // shared
         toIso: shared.toIso, getKurs: shared.getKurs, getCurrency: shared.getCurrency, getBaseCurrency: shared.getBaseCurrency,
         getBranchNitku: shared.getBranchNitku

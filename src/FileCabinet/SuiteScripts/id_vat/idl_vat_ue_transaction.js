@@ -18,10 +18,15 @@ define(['N/runtime', './lib/idl_vat_constants', './lib/idl_vat_config', './lib/i
             const txn = C.TRANSACTIONS[rec.type];
             if (!txn) { return; }
             const E = context.UserEventType;
-            if (context.type === E.CREATE && txn.direction === 'OUTPUT' && !txn.preview && txn.reportable !== false) {
+            if (context.type === E.CREATE && !txn.preview) {
                 const setup = config.getSetup(rec.getValue('subsidiary'));
-                if (setup && setup.vatEnabled && !rec.getValue(C.BODY.REQUIRED)) {
-                    rec.setValue({ fieldId: C.BODY.REQUIRED, value: setup.defaultRequired });
+                if (setup && setup.vatEnabled) {
+                    if (txn.isReturn) {
+                        // Created from an invoice / bill: report it the way the returned document was reported.
+                        if (rec.getValue('createdfrom')) { engine.applyReturnDefaults(rec, { setRequired: true }); }
+                    } else if (txn.direction === 'OUTPUT' && !rec.getValue(C.BODY.REQUIRED)) {
+                        rec.setValue({ fieldId: C.BODY.REQUIRED, value: setup.defaultRequired });
+                    }
                 }
             }
             if (context.type === E.VIEW && !txn.preview && rec.getValue(C.BODY.REQUIRED) && rec.getValue(C.BODY.SERVICE_TYPE)) {

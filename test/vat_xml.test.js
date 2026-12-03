@@ -52,3 +52,27 @@ test('label check reports unlabeled, duplicate and out-of-sequence columns', () 
 test('control characters are removed', () => {
     assert.equal(X.escapeXml('a\u0001b\'"'), 'ab&apos;&quot;');
 });
+
+test('Retur Faktur PM layout: nested groups, items directly in TransactionDetailsData before FooterRow', () => {
+    const st = { rootNode: 'InputTaxInvoiceReturn', listNode: 'InputReturnDataList', docNode: 'InputReturnData', itemNode: 'Rows', tinInRoot: true,
+        headSequence: 'TransactionDocumentData/InvoiceNumber, TransactionDocumentData/ReturnVAT, TransactionDetailsData/@items, TransactionDetailsData/FooterRow/ReturnVATTotal',
+        itemSequence: 'Type, ReturnVAT' };
+    const labels = ['TransactionDocumentData/InvoiceNumber', 'TransactionDocumentData/ReturnVAT', 'TransactionDetailsData/FooterRow/ReturnVATTotal', '[Item] Type', '[Item] ReturnVAT'];
+    const v = (vat) => ({ 'TransactionDocumentData/InvoiceNumber': '0400', 'TransactionDocumentData/ReturnVAT': '2200',
+        'TransactionDetailsData/FooterRow/ReturnVATTotal': '2200', '[Item] Type': 'A', '[Item] ReturnVAT': vat });
+    assert.deepEqual(X.checkLabels(labels, st).errors.length, 0);
+    const xml = X.build({ serviceType: st, labels, rows: [{ id: '9', values: v('1100') }, { id: '9', values: v('1100') }], sellerTin: '1' }).files[0].xml;
+    const compact = xml.replace(/\s+/g, '');
+    assert.ok(compact.includes('<InputReturnData><TransactionDocumentData><InvoiceNumber>0400</InvoiceNumber><ReturnVAT>2200</ReturnVAT></TransactionDocumentData>'
+        + '<TransactionDetailsData><Rows><Type>A</Type><ReturnVAT>1100</ReturnVAT></Rows><Rows><Type>A</Type><ReturnVAT>1100</ReturnVAT></Rows>'
+        + '<FooterRow><ReturnVATTotal>2200</ReturnVATTotal></FooterRow></TransactionDetailsData></InputReturnData>'), compact);
+});
+
+test('seeded service types: every sequence node has a column and every column is in the sequence', () => {
+    const seed = load('id_vat/lib/idl_vat_seed');
+    seed.SERVICE_TYPES.forEach((st) => {
+        const labels = seed.SEARCHES[st.search].columns.map((c) => c.label);
+        const c = X.checkLabels(labels, { headSequence: st.headSequence, itemSequence: st.itemSequence, itemNode: st.item });
+        assert.equal(c.errors.length + c.warnings.length, 0, `${st.code}: ${c.errors.concat(c.warnings).join(' ')}`);
+    });
+});

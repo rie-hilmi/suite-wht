@@ -453,7 +453,7 @@ RECORDS = [
     ]),
     ('customrecord_idl_service_type', 'IDL Coretax Service Type', 'Coretax XML document type: which transactions, which saved search supplies the values and the XML node layout.', [
         F('custrecord_idl_st_code', 'Code', 'TEXT', mandatory=True, maxlength=10,
-          help_text='Short code used by scripts: FK = Faktur Keluaran, DK = Dokumen Lain Keluaran, DM = Dokumen Lain Masukan, RDM = Retur Dokumen Lain Masukan. (Retur Pajak Keluaran is no longer reported.)'),
+          help_text='Short code used by scripts: FK = Faktur Keluaran, DK = Dokumen Lain Keluaran, DM = Dokumen Lain Masukan, RDK / RDM = Retur Dokumen Lain Keluaran / Masukan, RPM = Retur Faktur Pajak Masukan. Retur Faktur Pajak Keluaran is no longer reported.'),
         F('custrecord_idl_st_direction', 'Output VAT (Keluaran)', 'CHECKBOX', help_text='Checked = output VAT (sales); unchecked = input VAT (purchases).'),
         F('custrecord_idl_st_trantypes', 'Applicable Transactions', 'TEXT',
           help_text='Comma-separated record types this document type applies to, e.g. invoice,cashsale.'),
@@ -644,6 +644,7 @@ VAT_BODY_FIELDS = [
     (F('custbody_idl_idr_base_rate', 'IDR to Base Currency Rate', 'FLOAT', display='INLINE',
        help_text='NetSuite exchange rate from IDR to the subsidiary base currency on the transaction date (1 for IDR books).'), 'S P'),
     (F('custbody_idl_dpp_idr', 'DPP (IDR)', 'CURRENCY', display='INLINE'), 'S P'),
+    (F('custbody_idl_dpp_oth_idr', 'DPP Nilai Lain (IDR)', 'CURRENCY', display='INLINE'), 'S P'),
     (F('custbody_idl_vat_idr', 'PPN (IDR)', 'CURRENCY', display='INLINE'), 'S P'),
     (F('custbody_idl_ppnbm_idr', 'PPnBM (IDR)', 'CURRENCY', display='INLINE'), 'S P'),
     (F('custbody_idl_vat_txn', 'VAT Posted (Transaction Currency)', 'CURRENCY', display='INLINE'), 'S P'),
