@@ -168,3 +168,16 @@ Checked: no two IDs collapse to the same name, and none exceed 40 characters. Sc
 4. Names in 6.2: OK, or different?
 5. Fresh account or upgrade of an existing PS install (data migration needed)?
 6. K6–K8: confirm how retur, DP invoices and code 07/08 documents work today.
+
+---
+
+## 10. Decisions (round 1)
+
+| # | Decision |
+|---|---|
+| D1 | Legacy NSFP/CSV flow is dropped. |
+| D2 | **Kurs KMK on the transaction body** (`custbody_idl_kmk_rate`, defaulted from the Kurs table by tax point date). A **Custom GL Lines plug-in** (SuiteScript 2.1, `@NScriptType CustomGLPlugin`, SDF object `customglplugin`, feature `CUSTOMGLLINES`, 30 s time limit) posts the VAT difference between the transaction rate and KMK to a configurable FX gain/loss account. Example: USD 100 at rate 15,000, KMK 14,000 → standard lines are Dr A/R 1,665,000, Cr Sales 1,500,000, Cr VAT 165,000; custom lines add Dr VAT 11,000, Cr FX gain/loss 11,000. |
+| D3 | VAT category comes from a **mapping record per NetSuite tax code** (category, nominal XML rate, DPP factor, PPnBM rate). Nothing is hard-coded in formulas. |
+| D4 | The XML stays **driven by saved-search column labels**, so it is configurable without code. The tax math moves out of search formulas into computed line fields. Default searches are created by an SDF installation script instead of hand-edited blobs (the blob hash is not reproducible). |
+| D5 | Target is a **fresh account**, so no data migration is needed. |
+| D6 | `isOneWorld()` becomes `runtime.isFeatureInEffect({ feature: 'SUBSIDIARIES' })`: 0 units, no search. |
