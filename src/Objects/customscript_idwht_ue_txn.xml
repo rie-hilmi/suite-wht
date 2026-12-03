@@ -62,5 +62,12 @@
       <status>RELEASED</status>
       <allroles>T</allroles>
     </scriptdeployment>
+    <scriptdeployment scriptid="customdeploy_idwht_ue_expensereport">
+      <isdeployed>T</isdeployed>
+      <loglevel>AUDIT</loglevel>
+      <recordtype>EXPENSEREPORT</recordtype>
+      <status>RELEASED</status>
+      <allroles>T</allroles>
+    </scriptdeployment>
   </scriptdeployments>
 </usereventscript>

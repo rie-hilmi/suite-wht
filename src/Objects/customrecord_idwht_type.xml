@@ -165,6 +165,46 @@
       <searchlevel>2</searchlevel>
       <showinlist>T</showinlist>
     </customrecordcustomfield>
+    <customrecordcustomfield scriptid="custrecord_idwht_type_exp_cat">
+      <accesslevel>2</accesslevel>
+      <allowquickadd>F</allowquickadd>
+      <applyformatting>T</applyformatting>
+      <defaultchecked>F</defaultchecked>
+      <description>Internal ID of the expense category used for WHT lines on expense reports. Its expense account must be the payable account (Utang PPh) of this type, so the generated negative line credits the payable and reduces the reimbursement.</description>
+      <displaytype>NORMAL</displaytype>
+      <encryptatrest>F</encryptatrest>
+      <fieldtype>INTEGER</fieldtype>
+      <globalsearch>F</globalsearch>
+      <help>Internal ID of the expense category used for WHT lines on expense reports. Its expense account must be the payable account (Utang PPh) of this type, so the generated negative line credits the payable and reduces the reimbursement.</help>
+      <isformula>F</isformula>
+      <ismandatory>F</ismandatory>
+      <isparent>F</isparent>
+      <label>Expense Category for Expense Reports</label>
+      <storevalue>T</storevalue>
+      <rolerestrict>F</rolerestrict>
+      <searchlevel>2</searchlevel>
+      <showinlist>T</showinlist>
+    </customrecordcustomfield>
+    <customrecordcustomfield scriptid="custrecord_idwht_type_gu_cat">
+      <accesslevel>2</accesslevel>
+      <allowquickadd>F</allowquickadd>
+      <applyformatting>T</applyformatting>
+      <defaultchecked>F</defaultchecked>
+      <description>Internal ID of the expense category used for the gross-up expense on expense reports (tax borne by the company). Its account should be the gross-up expense account.</description>
+      <displaytype>NORMAL</displaytype>
+      <encryptatrest>F</encryptatrest>
+      <fieldtype>INTEGER</fieldtype>
+      <globalsearch>F</globalsearch>
+      <help>Internal ID of the expense category used for the gross-up expense on expense reports (tax borne by the company). Its account should be the gross-up expense account.</help>
+      <isformula>F</isformula>
+      <ismandatory>F</ismandatory>
+      <isparent>F</isparent>
+      <label>Gross-Up Expense Category for Expense Reports</label>
+      <storevalue>T</storevalue>
+      <rolerestrict>F</rolerestrict>
+      <searchlevel>2</searchlevel>
+      <showinlist>T</showinlist>
+    </customrecordcustomfield>
     <customrecordcustomfield scriptid="custrecord_idwht_type_surcharge">
       <accesslevel>2</accesslevel>
       <allowquickadd>F</allowquickadd>

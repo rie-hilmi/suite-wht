@@ -9,6 +9,7 @@
       <feature required="true">SUBSIDIARIES</feature>
       <feature required="true">PAYABLES</feature>
       <feature required="true">RECEIVABLES</feature>
+      <feature required="true">EXPREPORTS</feature>
       <feature required="false">MULTICURRENCY</feature>
     </features>
   </dependencies>

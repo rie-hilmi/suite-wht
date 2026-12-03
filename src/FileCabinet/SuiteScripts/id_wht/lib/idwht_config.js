@@ -101,7 +101,7 @@ define(['N/search', 'N/query', 'N/cache', 'N/format', './idwht_constants', './id
             const map = {};
             searchAll(C.RECORD.TYPE, [['isinactive', 'is', 'F']],
                 ['name', T.ARTICLE, T.FORM, T.LIABILITY_ACCOUNT, T.ASSET_ACCOUNT, T.SALES_ITEM, T.GROSSUP_ACCOUNT,
-                    T.SURCHARGE, T.KAP, T.IS_FINAL, T.IS_COLLECTION]).forEach((r) => {
+                    T.EXP_CATEGORY, T.GROSSUP_EXP_CATEGORY, T.SURCHARGE, T.KAP, T.IS_FINAL, T.IS_COLLECTION]).forEach((r) => {
                 map[r.id] = {
                     id: r.id,
                     name: str(r.getValue('name')),
@@ -111,6 +111,8 @@ define(['N/search', 'N/query', 'N/cache', 'N/format', './idwht_constants', './id
                     assetAccount: str(r.getValue(T.ASSET_ACCOUNT)),
                     salesItem: str(r.getValue(T.SALES_ITEM)),
                     grossUpAccount: str(r.getValue(T.GROSSUP_ACCOUNT)),
+                    expenseCategory: str(r.getValue(T.EXP_CATEGORY)),
+                    grossUpExpenseCategory: str(r.getValue(T.GROSSUP_EXP_CATEGORY)),
                     surcharge: calc.toNumber(r.getValue(T.SURCHARGE)),
                     kap: str(r.getValue(T.KAP)),
                     isFinal: bool(r.getValue(T.IS_FINAL)),

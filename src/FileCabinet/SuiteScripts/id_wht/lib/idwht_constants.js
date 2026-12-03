@@ -67,7 +67,8 @@ define([], () => {
         BASE: 'custcol_idwht_base',
         RATE: 'custcol_idwht_rate',
         AMOUNT: 'custcol_idwht_amount',
-        IS_WHT_LINE: 'custcol_idwht_line'
+        IS_WHT_LINE: 'custcol_idwht_line',
+        COUNTERPARTY: 'custcol_idwht_vendor'
     });
 
     const ENTITY = Object.freeze({
@@ -103,6 +104,8 @@ define([], () => {
         ASSET_ACCOUNT: 'custrecord_idwht_type_asset_acct',
         SALES_ITEM: 'custrecord_idwht_type_sales_item',
         GROSSUP_ACCOUNT: 'custrecord_idwht_type_grossup_acct',
+        EXP_CATEGORY: 'custrecord_idwht_type_exp_cat',
+        GROSSUP_EXP_CATEGORY: 'custrecord_idwht_type_gu_cat',
         SURCHARGE: 'custrecord_idwht_type_surcharge',
         KAP: 'custrecord_idwht_type_kap',
         IS_FINAL: 'custrecord_idwht_type_final',
@@ -190,6 +193,8 @@ define([], () => {
 
     /**
      * Transaction types handled by the engine.
+     * lineCounterparty: the income recipient and tax point come from each line (expense reports: the vendor on
+     *                   the receipt and the expense date), not from the transaction header.
      * direction: PURCHASE = we are the withholder (pemotong).
      *            SALES    = our customer withholds from us, or we collect PPh 22 (pemungut).
      * posting:   'ALWAYS' - WHT lines are always posted on the transaction (accrual tax point).
@@ -201,6 +206,7 @@ define([], () => {
         vendorcredit: { direction: 'PURCHASE', sublists: ['item', 'expense'], posting: 'ALWAYS', isCredit: true },
         check: { direction: 'PURCHASE', sublists: ['item', 'expense'], posting: 'ALWAYS', isCredit: false },
         purchaseorder: { direction: 'PURCHASE', sublists: ['item', 'expense'], posting: 'NEVER', isCredit: false },
+        expensereport: { direction: 'PURCHASE', sublists: ['expense'], posting: 'ALWAYS', isCredit: false, lineCounterparty: true, currencyField: 'expensereportcurrency' },
         invoice: { direction: 'SALES', sublists: ['item'], posting: 'SETUP', isCredit: false },
         cashsale: { direction: 'SALES', sublists: ['item'], posting: 'ALWAYS', isCredit: false },
         creditmemo: { direction: 'SALES', sublists: ['item'], posting: 'SETUP', isCredit: true },

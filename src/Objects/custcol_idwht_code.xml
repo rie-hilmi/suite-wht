@@ -15,7 +15,7 @@
   <selectrecordtype>[scriptid=customrecord_idwht_code]</selectrecordtype>
   <storevalue>T</storevalue>
   <colexpense>T</colexpense>
-  <colexpensereport>F</colexpensereport>
+  <colexpensereport>T</colexpensereport>
   <coljournal>F</coljournal>
   <colpurchase>T</colpurchase>
   <colsale>T</colsale>

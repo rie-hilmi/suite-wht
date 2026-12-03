@@ -13,7 +13,7 @@
   <label>WHT Borne by Payer (Gross-Up)</label>
   <storevalue>T</storevalue>
   <bodycustomerpayment>F</bodycustomerpayment>
-  <bodyexpensereport>F</bodyexpensereport>
+  <bodyexpensereport>T</bodyexpensereport>
   <bodyjournal>F</bodyjournal>
   <bodypurchase>T</bodypurchase>
   <bodysale>F</bodysale>

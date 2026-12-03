@@ -17,6 +17,7 @@ SCRIPT_DIR = '/SuiteScripts/id_wht'
 
 # Generic record type IDs used by <selectrecordtype>.
 ACCOUNT, ITEM, SUBSIDIARY, CURRENCY, TRANSACTION, ENTITY = '-112', '-10', '-117', '-122', '-30', '-9'
+VENDOR = '-3'
 
 
 def ref(scriptid):
@@ -214,6 +215,10 @@ RECORDS = [
           help_text='Other Charge item used for WHT lines on invoices, cash sales and credit memos. Its income account must be the prepaid account (or the payable account for collection types).'),
         F('custrecord_idwht_type_grossup_acct', 'Gross-Up Expense Account', 'SELECT', ACCOUNT,
           help_text='Expense account for tax borne by the company (PPh ditanggung). Usually non-deductible.'),
+        F('custrecord_idwht_type_exp_cat', 'Expense Category for Expense Reports', 'INTEGER',
+          help_text='Internal ID of the expense category used for WHT lines on expense reports. Its expense account must be the payable account (Utang PPh) of this type, so the generated negative line credits the payable and reduces the reimbursement.'),
+        F('custrecord_idwht_type_gu_cat', 'Gross-Up Expense Category for Expense Reports', 'INTEGER',
+          help_text='Internal ID of the expense category used for the gross-up expense on expense reports (tax borne by the company). Its account should be the gross-up expense account.'),
         F('custrecord_idwht_type_surcharge', 'Surcharge Without NPWP (%)', 'PERCENT',
           help_text='Higher rate for recipients without NPWP/NIK: PPh 21 = 20%, PPh 22 and PPh 23 = 100%.'),
         F('custrecord_idwht_type_kap', 'Tax Account Code (KAP)', 'TEXT', maxlength=6),
@@ -372,33 +377,33 @@ def gen_subtabs():
 
 CODE_REF = ref('customrecord_idwht_code')
 
-# (field, purchase, sale, customerpayment)
+# (field, purchase, sale, customerpayment, expensereport)
 BODY_FIELDS = [
-    (F('custbody_idwht_apply', 'Apply Withholding Tax', 'CHECKBOX'), True, True, False),
+    (F('custbody_idwht_apply', 'Apply Withholding Tax', 'CHECKBOX'), True, True, False, True),
     (F('custbody_idwht_code', 'Default WHT Code', 'SELECT', CODE_REF,
-       help_text='Applied to eligible lines without a code from the item or account.'), True, True, False),
+       help_text='Applied to eligible lines without a code from the item or account.'), True, True, False, True),
     (F('custbody_idwht_tp_date', 'WHT Tax Point Date', 'DATE',
-       help_text='Date the tax became due (earlier of accrual, payment or due date). Defaults to the transaction date and determines the tax period (masa pajak).'), True, True, False),
-    (F('custbody_idwht_grossup', 'WHT Borne by Payer (Gross-Up)', 'CHECKBOX'), True, False, False),
-    (F('custbody_idwht_doc_type', 'WHT Reference Document Type', 'SELECT', L('customlist_idwht_doctype')), True, True, False),
+       help_text='Date the tax became due (earlier of accrual, payment or due date). Defaults to the transaction date and determines the tax period (masa pajak).'), True, True, False, False),
+    (F('custbody_idwht_grossup', 'WHT Borne by Payer (Gross-Up)', 'CHECKBOX'), True, False, False, True),
+    (F('custbody_idwht_doc_type', 'WHT Reference Document Type', 'SELECT', L('customlist_idwht_doctype')), True, True, False, True),
     (F('custbody_idwht_doc_number', 'WHT Reference Document Number', 'TEXT',
-       help_text='Number of the underlying document reported on the withholding slip. Defaults to the reference/document number.'), True, True, False),
-    (F('custbody_idwht_total', 'Total Withholding Tax', 'CURRENCY', display='INLINE'), True, True, False),
-    (F('custbody_idwht_messages', 'WHT Messages', 'TEXTAREA', display='INLINE'), True, True, False),
-    (F('custbody_idwht_summary', 'WHT Calculation Summary', 'CLOBTEXT', display='HIDDEN', showinlist=False), True, True, False),
-    (F('custbody_idwht_is_credit', 'WHT Settlement Credit', 'CHECKBOX', display='INLINE'), False, True, False),
-    (F('custbody_idwht_src_payment', 'WHT Source Payment', 'SELECT', TRANSACTION, display='INLINE'), False, True, False),
-    (F('custbody_idwht_pay_status', 'WHT Processing Status', 'TEXT', display='INLINE'), False, False, True),
+       help_text='Number of the underlying document reported on the withholding slip. Defaults to the reference/document number.'), True, True, False, False),
+    (F('custbody_idwht_total', 'Total Withholding Tax', 'CURRENCY', display='INLINE'), True, True, False, True),
+    (F('custbody_idwht_messages', 'WHT Messages', 'TEXTAREA', display='INLINE'), True, True, False, True),
+    (F('custbody_idwht_summary', 'WHT Calculation Summary', 'CLOBTEXT', display='HIDDEN', showinlist=False), True, True, False, True),
+    (F('custbody_idwht_is_credit', 'WHT Settlement Credit', 'CHECKBOX', display='INLINE'), False, True, False, False),
+    (F('custbody_idwht_src_payment', 'WHT Source Payment', 'SELECT', TRANSACTION, display='INLINE'), False, True, False, False),
+    (F('custbody_idwht_pay_status', 'WHT Processing Status', 'TEXT', display='INLINE'), False, False, True, False),
 ]
 
 
 def gen_body_fields():
-    for f, purchase, sale, custpay in BODY_FIELDS:
+    for f, purchase, sale, custpay, exprep in BODY_FIELDS:
         write(f['scriptid'], f'''
 <transactionbodycustomfield scriptid="{f['scriptid']}">
 {common_field_body(f, 2)}
   <bodycustomerpayment>{'T' if custpay else 'F'}</bodycustomerpayment>
-  <bodyexpensereport>F</bodyexpensereport>
+  <bodyexpensereport>{'T' if exprep else 'F'}</bodyexpensereport>
   <bodyjournal>F</bodyjournal>
   <bodypurchase>{'T' if purchase else 'F'}</bodypurchase>
   <bodysale>{'T' if sale else 'F'}</bodysale>
@@ -417,17 +422,25 @@ COLUMN_FIELDS = [
     F('custcol_idwht_line', 'WHT Generated Line', 'CHECKBOX', display='DISABLED'),
 ]
 
+# Expense report only: the vendor (income recipient) per line. On expense reports the employee is only
+# the payer's agent; the person or business that earned the income is the withholding counterparty.
+EXPREP_ONLY_COLUMN_FIELDS = [
+    F('custcol_idwht_vendor', 'WHT Counterparty', 'SELECT', VENDOR,
+      help_text='Vendor that earned the income on this expense line (the recipient of the withholding slip). Required when Apply WHT is checked on an expense report.'),
+]
+
 
 def gen_column_fields():
-    for f in COLUMN_FIELDS:
+    for f, other in [(f, True) for f in COLUMN_FIELDS] + [(f, False) for f in EXPREP_ONLY_COLUMN_FIELDS]:
+        o = 'T' if other else 'F'
         write(f['scriptid'], f'''
 <transactioncolumncustomfield scriptid="{f['scriptid']}">
 {common_field_body(f, 2)}
-  <colexpense>T</colexpense>
-  <colexpensereport>F</colexpensereport>
+  <colexpense>{o}</colexpense>
+  <colexpensereport>T</colexpensereport>
   <coljournal>F</coljournal>
-  <colpurchase>T</colpurchase>
-  <colsale>T</colsale>
+  <colpurchase>{o}</colpurchase>
+  <colsale>{o}</colsale>
   <colprintflag>F</colprintflag>
   <showinlist>F</showinlist>
 </transactioncolumncustomfield>''')
@@ -506,7 +519,7 @@ def deployments(prefix, record_types, extra=''):
     </scriptdeployment>''' for rt in record_types)
 
 
-TXN_TYPES = ['VENDORBILL', 'VENDORCREDIT', 'CHECK', 'PURCHASEORDER', 'INVOICE', 'CASHSALE', 'CREDITMEMO', 'SALESORDER']
+TXN_TYPES = ['VENDORBILL', 'VENDORCREDIT', 'CHECK', 'PURCHASEORDER', 'INVOICE', 'CASHSALE', 'CREDITMEMO', 'SALESORDER', 'EXPENSEREPORT']
 
 
 def script_header(tag, sid, name, file, desc):

@@ -18,7 +18,7 @@ implementing regulations) requires something different.
 | Default WHT code on **vendor/customer** | `Default WHT Code` on the entity's *Withholding Tax (PPh)* subtab |
 | **Apply WH Tax** checkbox on header and lines, line code, base, rate, amount | `custbody_idwht_apply`, `custcol_idwht_apply/code/base/rate/amount` |
 | WHT lines **generated on save**, regenerated on every edit | Generated lines are flagged (`WHT Generated Line`) and rebuilt each save |
-| Supported transactions: bills, bill credits, checks, invoices, cash sales, credit memos; **preview on POs/SOs** | Same (orders are calculated but never posted) |
+| Supported transactions: bills, bill credits, checks, invoices, cash sales, credit memos; **preview on POs/SOs** | Same (orders are calculated but never posted), plus **expense reports** (see 2.11) |
 | Tax point **on accrual or on payment** | Kept for WHT withheld by customers; purchases are accrual-only (see 2.1) |
 | Payment tax point: WHT settled through a credit applied to the invoice | Customer payment → settlement credit memo + register rows |
 | Withholding tax reports / certificates | Register Suitelet: per-period list, totals per KAP-KJS, Coretax XML/CSV, bukti potong tracking |
@@ -92,6 +92,24 @@ payable account (we are the collector and issue the slip). Collection is always 
 * **Coretax bulk XML** (BPPU / BPNR / BP21) and a full CSV export. Element names are kept in one table
   (`lib/idwht_coretax.js` → `TEMPLATES`) so they can be aligned with the current DJP template.
 
+### 2.11 Expense reports
+The standard SuiteApp does not withhold on expense reports. In Indonesia a company still owes PPh 21/23/4(2)
+when an employee pays a vendor on its behalf (the company is the payer of the income), so IDWHT supports them:
+
+* **Counterparty per line.** The header entity is the employee, who is not the income recipient. Each expense
+  line has a **WHT Counterparty** (vendor) field; its NPWP/NIK, surcharge, default code, gross-up flag and
+  facility certificates are used. Apply WHT without a counterparty is rejected.
+* **Tax point = expense date** of the line (the day the income was paid). There is no header tax point date.
+  Kurs Pajak is looked up per expense date.
+* Calculation is grouped per **code × counterparty × expense date**, one register row each; the line
+  reference numbers become the document number, the expense date the document date.
+* **Posting** uses expense categories, because expense report lines have no account field: each tax type
+  names a WHT category (account = Utang PPh) and a gross-up category.
+  * Employee withheld and paid net → line −WHT on the WHT category: Cr Utang PPh, reimbursement reduced.
+  * Employee paid in full → gross-up: +gross-up on the gross-up category and −WHT on the WHT category;
+    the reimbursement is unchanged.
+* Code defaulting: vendor's Default WHT Code → report's Default WHT Code (only on lines with a counterparty).
+
 ## 3. Architecture
 
 ```
@@ -124,6 +142,16 @@ Suitelets: idwht_sl_register (period workbench + Coretax export), idwht_sl_setup
 | A/P | | | 10,900,000 |
 
 **Same bill, vendor without NPWP** → PPh 23 4 % = 400,000.
+
+**Expense report, employee paid a trainer 1,000,000 in full, trainer without NPWP, PPh 21 non-employee
+(50 % × 5 % + 20 %), gross-up** → base grossed up to 1,030,927; PPh 30,927:
+
+| Line | Account | Debit | Credit |
+|---|---|---:|---:|
+| Expense | Training | 1,000,000 | |
+| Generated gross-up line (category) | PPh borne by company | 30,927 | |
+| Generated WHT line (category) | Utang PPh 21 | | 30,927 |
+| Reimbursement (A/P employee) | | | 1,000,000 |
 
 **Invoice, customer withholds PPh 23 (accrual)** → generated item line −200,000 on the prepaid PPh 23
 item: Dr PPh 23 Dibayar Dimuka 200,000 / reduced A/R.

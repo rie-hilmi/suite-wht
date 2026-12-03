@@ -106,6 +106,14 @@ define(['N/ui/serverWidget', 'N/ui/message', 'N/search', 'N/record', 'N/log', '.
                 rows.push(row(npwp.valid && s.nitku.length === 22, 'Setup', label,
                     npwp.valid && s.nitku.length === 22 ? `Withholder NPWP ${s.npwp} / NITKU ${s.nitku}` : `Withholder identity: ${npwp.errors.concat(s.nitku.length === 22 ? [] : ['NITKU must be 22 digits.']).join(' ')}`));
             });
+            const categoryAccount = (id) => {
+                try {
+                    const v = search.lookupFields({ type: search.Type.EXPENSE_CATEGORY, id, columns: ['account'] }).account;
+                    return Array.isArray(v) ? (v[0] ? String(v[0].value) : '') : String(v || '');
+                } catch (e) {
+                    return null;
+                }
+            };
             const types = config.getTypes();
             Object.keys(types).forEach((id) => {
                 const t = types[id];
@@ -113,6 +121,18 @@ define(['N/ui/serverWidget', 'N/ui/message', 'N/search', 'N/record', 'N/log', '.
                 if (!t.liabilityAccount) { issues.push('payable account missing (needed for purchases / collection)'); }
                 if (!t.isCollection && !t.assetAccount) { issues.push('prepaid account missing (needed when customers withhold)'); }
                 if (!t.salesItem) { issues.push('Sales WHT Item missing (needed on invoices / credit memos)'); }
+                if (!t.isCollection) {
+                    if (!t.expenseCategory) {
+                        issues.push('expense category missing (needed for expense reports)');
+                    } else {
+                        const acct = categoryAccount(t.expenseCategory);
+                        if (acct === null) {
+                            issues.push(`expense category ${t.expenseCategory} not found`);
+                        } else if (t.liabilityAccount && acct !== t.liabilityAccount) {
+                            issues.push('expense category account must be the payable account (Utang PPh)');
+                        }
+                    }
+                }
                 if (!t.kap) { issues.push('KAP missing'); }
                 rows.push(row(!issues.length, 'Tax Type', t.name, issues.length ? issues.join('; ') : 'Complete'));
             });

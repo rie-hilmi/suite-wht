@@ -3,6 +3,8 @@
  * Indonesia Withholding Tax - transaction client script.
  *  - Defaults the header WHT code / gross-up from the counterparty.
  *  - Defaults line WHT codes from item / expense account / header / counterparty.
+ *  - Expense reports: the counterparty is the vendor on each line (WHT Counterparty), not the employee;
+ *    the line code defaults from that vendor, then from the report's Default WHT Code.
  *  - Shows a live estimate of the line WHT (flat-rate codes). The user event recalculates authoritatively on save
  *    (progressive PPh 21, surcharges, certificates, Kurs Pajak and Rupiah rounding).
  *
@@ -51,8 +53,11 @@ define(['N/search', './lib/idwht_constants', './lib/idwht_calc'], (search, C, ca
 
     const hasField = (rec, fieldId) => !!rec.getField({ fieldId });
 
+    /** Expense reports: header entity is the employee, so header defaults from the entity do not apply. */
+    const isLineCounterparty = (rec) => !!(C.TRANSACTIONS[rec.type] && C.TRANSACTIONS[rec.type].lineCounterparty);
+
     const applyEntityDefaults = (rec) => {
-        if (!hasField(rec, C.BODY.APPLY)) { return; }
+        if (!hasField(rec, C.BODY.APPLY) || isLineCounterparty(rec)) { return; }
         const d = entityDefaults(rec.getValue({ fieldId: 'entity' }));
         if (d.code) {
             rec.setValue({ fieldId: C.BODY.CODE, value: d.code });
@@ -64,6 +69,11 @@ define(['N/search', './lib/idwht_constants', './lib/idwht_calc'], (search, C, ca
     };
 
     const lineDefaultCode = (rec, sublistId) => {
+        if (isLineCounterparty(rec)) {
+            const vendorId = rec.getCurrentSublistValue({ sublistId, fieldId: C.COL.COUNTERPARTY });
+            if (!vendorId) { return ''; }
+            return entityDefaults(vendorId).code || rec.getValue({ fieldId: C.BODY.CODE });
+        }
         if (sublistId === 'item') {
             const v = lookup(search.Type.ITEM, rec.getCurrentSublistValue({ sublistId, fieldId: 'item' }), [C.ITEM.CODE]);
             if (v && firstValue(v[C.ITEM.CODE])) { return firstValue(v[C.ITEM.CODE]); }
@@ -109,7 +119,8 @@ define(['N/search', './lib/idwht_constants', './lib/idwht_calc'], (search, C, ca
             return;
         }
         if (WHT_SUBLISTS.indexOf(sublistId) < 0) { return; }
-        if ((sublistId === 'item' && fieldId === 'item') || (sublistId === 'expense' && fieldId === 'account')) {
+        if (!isLineCounterparty(rec)
+            && ((sublistId === 'item' && fieldId === 'item') || (sublistId === 'expense' && fieldId === 'account'))) {
             if (!bool(rec.getValue({ fieldId: C.BODY.APPLY })) || rec.getCurrentSublistValue({ sublistId, fieldId: C.COL.CODE })) { return; }
             const code = lineDefaultCode(rec, sublistId);
             if (code) {
@@ -122,6 +133,17 @@ define(['N/search', './lib/idwht_constants', './lib/idwht_calc'], (search, C, ca
 
     const fieldChanged = (context) => {
         const { sublistId, fieldId } = context;
+        const rec = context.currentRecord;
+        if (sublistId === 'expense' && fieldId === C.COL.COUNTERPARTY && isLineCounterparty(rec)) {
+            if (!bool(rec.getValue({ fieldId: C.BODY.APPLY })) || rec.getCurrentSublistValue({ sublistId, fieldId: C.COL.CODE })) { return; }
+            const code = lineDefaultCode(rec, sublistId);
+            if (code) {
+                setLine(rec, sublistId, C.COL.CODE, code);
+                setLine(rec, sublistId, C.COL.APPLY, true);
+                previewLine(rec, sublistId);
+            }
+            return;
+        }
         if (WHT_SUBLISTS.indexOf(sublistId) >= 0 && PREVIEW_FIELDS.indexOf(fieldId) >= 0) {
             if (fieldId === C.COL.CODE && context.currentRecord.getCurrentSublistValue({ sublistId, fieldId })) {
                 setLine(context.currentRecord, sublistId, C.COL.APPLY, true);
@@ -137,6 +159,11 @@ define(['N/search', './lib/idwht_constants', './lib/idwht_calc'], (search, C, ca
         if (bool(rec.getCurrentSublistValue({ sublistId, fieldId: C.COL.IS_WHT_LINE }))) { return true; }
         if (bool(rec.getCurrentSublistValue({ sublistId, fieldId: C.COL.APPLY })) && !rec.getCurrentSublistValue({ sublistId, fieldId: C.COL.CODE })) {
             alert('Select a WHT Code for this line, or clear Apply WHT.'); // eslint-disable-line no-alert
+            return false;
+        }
+        if (isLineCounterparty(rec) && bool(rec.getCurrentSublistValue({ sublistId, fieldId: C.COL.APPLY }))
+            && !rec.getCurrentSublistValue({ sublistId, fieldId: C.COL.COUNTERPARTY })) {
+            alert('Select the WHT Counterparty (the vendor that earned the income), or clear Apply WHT.'); // eslint-disable-line no-alert
             return false;
         }
         return true;

@@ -151,14 +151,15 @@ define(['N/search', 'N/record', './idwht_constants', './idwht_lists', './idwht_c
     const rowFromSummary = ({ summary, code, tranId, tranName, subsidiaryId, docType, docNumber, docDate, scale, overrides }) => {
         const k = scale === undefined ? 1 : scale;
         const sign = summary.isCredit ? -1 : 1;
-        const e = summary.entity || {};
+        // Expense reports carry counterparty, tax point and reference document per code.
+        const e = code.entity || summary.entity || {};
         const amt = (v, decimals) => {
             const f = Math.pow(10, decimals);
             return sign * Math.round(Number(v || 0) * k * f) / f;
         };
         const prec = summary.currencyIso === C.IDR ? 0 : 2;
         return Object.assign({
-            name: `${tranName} | ${code.codeName}`,
+            name: `${tranName} | ${code.codeName}${code.entity ? ` | ${code.entity.name}` : ''}`.substring(0, 300),
             tranId,
             entityId: e.id,
             subsidiaryId,
@@ -172,9 +173,9 @@ define(['N/search', 'N/record', './idwht_constants', './idwht_lists', './idwht_c
             facility: code.facility,
             certId: code.certId,
             certNumber: code.certNumber,
-            taxPointDate: summary.taxPointDate,
+            taxPointDate: code.taxPointDate || summary.taxPointDate,
             currencyId: summary.currencyId,
-            kurs: summary.kurs,
+            kurs: code.kurs !== undefined && code.kurs !== null ? code.kurs : summary.kurs,
             base: amt(code.base, prec),
             wht: amt(code.wht, prec),
             baseIdr: amt(code.baseIdr, 0),
@@ -189,8 +190,8 @@ define(['N/search', 'N/record', './idwht_constants', './idwht_lists', './idwht_c
             nitku: e.nitku,
             country: e.country,
             docType,
-            docNumber,
-            docDate,
+            docNumber: code.docNumber || docNumber,
+            docDate: code.docDate || docDate,
             isCorrection: !!summary.isCredit
         }, overrides || {});
     };

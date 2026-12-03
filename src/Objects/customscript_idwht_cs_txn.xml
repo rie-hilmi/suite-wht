@@ -54,5 +54,11 @@
       <recordtype>SALESORDER</recordtype>
       <status>RELEASED</status>
     </scriptdeployment>
+    <scriptdeployment scriptid="customdeploy_idwht_cs_expensereport">
+      <isdeployed>T</isdeployed>
+      <loglevel>AUDIT</loglevel>
+      <recordtype>EXPENSEREPORT</recordtype>
+      <status>RELEASED</status>
+    </scriptdeployment>
   </scriptdeployments>
 </clientscript>
