@@ -1,0 +1,25 @@
+<transactionbodycustomfield scriptid="custbody_idl_returned_tran">
+  <applyformatting>F</applyformatting>
+  <defaultchecked>F</defaultchecked>
+  <description>Original invoice or bill of a return. Defaults from Created From.</description>
+  <displaytype>NORMAL</displaytype>
+  <encryptatrest>F</encryptatrest>
+  <fieldtype>SELECT</fieldtype>
+  <globalsearch>F</globalsearch>
+  <help>Original invoice or bill of a return. Defaults from Created From.</help>
+  <isformula>F</isformula>
+  <ismandatory>F</ismandatory>
+  <isparent>F</isparent>
+  <label>Returned Transaction</label>
+  <onparentdelete>NO_ACTION</onparentdelete>
+  <selectrecordtype>-30</selectrecordtype>
+  <storevalue>T</storevalue>
+  <bodycustomerpayment>F</bodycustomerpayment>
+  <bodyexpensereport>F</bodyexpensereport>
+  <bodyjournal>F</bodyjournal>
+  <bodypurchase>T</bodypurchase>
+  <bodysale>T</bodysale>
+  <bodyvendorpayment>F</bodyvendorpayment>
+  <showinlist>T</showinlist>
+  <subtab>[scriptid=custtab_idl_vat_txn]</subtab>
+</transactionbodycustomfield>

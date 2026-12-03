@@ -1,0 +1,23 @@
+<transactionbodycustomfield scriptid="custbody_idl_buyer_docnum">
+  <applyformatting>F</applyformatting>
+  <defaultchecked>F</defaultchecked>
+  <description>Passport or other ID number of a buyer without NPWP / NIK. Blank = the number on the customer.</description>
+  <displaytype>NORMAL</displaytype>
+  <encryptatrest>F</encryptatrest>
+  <fieldtype>TEXT</fieldtype>
+  <globalsearch>F</globalsearch>
+  <help>Passport or other ID number of a buyer without NPWP / NIK. Blank = the number on the customer.</help>
+  <isformula>F</isformula>
+  <ismandatory>F</ismandatory>
+  <isparent>F</isparent>
+  <label>Buyer Document Number</label>
+  <storevalue>T</storevalue>
+  <bodycustomerpayment>F</bodycustomerpayment>
+  <bodyexpensereport>F</bodyexpensereport>
+  <bodyjournal>F</bodyjournal>
+  <bodypurchase>F</bodypurchase>
+  <bodysale>T</bodysale>
+  <bodyvendorpayment>F</bodyvendorpayment>
+  <showinlist>T</showinlist>
+  <subtab>[scriptid=custtab_idl_vat_txn]</subtab>
+</transactionbodycustomfield>

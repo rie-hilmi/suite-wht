@@ -1,0 +1,24 @@
+<transactioncolumncustomfield scriptid="custcol_idl_unit">
+  <applyformatting>F</applyformatting>
+  <defaultchecked>F</defaultchecked>
+  <description>Overrides the unit of the item. Blank = the unit on the item.</description>
+  <displaytype>NORMAL</displaytype>
+  <encryptatrest>F</encryptatrest>
+  <fieldtype>SELECT</fieldtype>
+  <globalsearch>F</globalsearch>
+  <help>Overrides the unit of the item. Blank = the unit on the item.</help>
+  <isformula>F</isformula>
+  <ismandatory>F</ismandatory>
+  <isparent>F</isparent>
+  <label>Coretax Unit</label>
+  <onparentdelete>NO_ACTION</onparentdelete>
+  <selectrecordtype>[scriptid=customrecord_idl_unit]</selectrecordtype>
+  <storevalue>T</storevalue>
+  <colexpense>T</colexpense>
+  <colexpensereport>F</colexpensereport>
+  <coljournal>F</coljournal>
+  <colpurchase>T</colpurchase>
+  <colsale>T</colsale>
+  <colprintflag>F</colprintflag>
+  <showinlist>F</showinlist>
+</transactioncolumncustomfield>

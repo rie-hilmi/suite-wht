@@ -1,0 +1,23 @@
+<transactionbodycustomfield scriptid="custbody_idl_idr_base_rate">
+  <applyformatting>T</applyformatting>
+  <defaultchecked>F</defaultchecked>
+  <description>NetSuite exchange rate from IDR to the subsidiary base currency on the transaction date (1 for IDR books).</description>
+  <displaytype>INLINE</displaytype>
+  <encryptatrest>F</encryptatrest>
+  <fieldtype>FLOAT</fieldtype>
+  <globalsearch>F</globalsearch>
+  <help>NetSuite exchange rate from IDR to the subsidiary base currency on the transaction date (1 for IDR books).</help>
+  <isformula>F</isformula>
+  <ismandatory>F</ismandatory>
+  <isparent>F</isparent>
+  <label>IDR to Base Currency Rate</label>
+  <storevalue>T</storevalue>
+  <bodycustomerpayment>F</bodycustomerpayment>
+  <bodyexpensereport>F</bodyexpensereport>
+  <bodyjournal>F</bodyjournal>
+  <bodypurchase>T</bodypurchase>
+  <bodysale>T</bodysale>
+  <bodyvendorpayment>F</bodyvendorpayment>
+  <showinlist>T</showinlist>
+  <subtab>[scriptid=custtab_idl_vat_txn]</subtab>
+</transactionbodycustomfield>

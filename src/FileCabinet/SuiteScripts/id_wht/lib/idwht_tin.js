@@ -6,13 +6,26 @@
  *  - NIK : 16-digit resident ID (KTP) which serves as NPWP for resident individuals (UU HPP).
  *  - NITKU: 22 digits = 16-digit NPWP/NIK + 6-digit place-of-business suffix ("000000" = head office).
  *  - Foreign TIN: free text (non-resident, PPh 26).
+ *  - Passport / Other ID: free text, used for buyers or recipients without NPWP or NIK (Coretax buyer documents
+ *    "Passport" and "Other ID"). Passport holders are treated as non-residents; Other ID as an identity
+ *    without NPWP (the no-NPWP surcharge applies to withholding).
  *
  * @NApiVersion 2.1
  * @NModuleScope SameAccount
  */
 define([], () => {
 
-    const ID_TYPE = Object.freeze({ NPWP: 'NPWP', NIK: 'NIK', FOREIGN: 'FOREIGN' });
+    const ID_TYPE = Object.freeze({ NPWP: 'NPWP', NIK: 'NIK', FOREIGN: 'FOREIGN', PASSPORT: 'PASSPORT', OTHER: 'OTHER' });
+
+    /** ID types stored as free text (no NPWP check and no NITKU). */
+    const FREE_TEXT = Object.freeze([ID_TYPE.FOREIGN, ID_TYPE.PASSPORT, ID_TYPE.OTHER]);
+    const isFreeText = (idType) => FREE_TEXT.indexOf(idType) >= 0;
+
+    /** Non-resident identities (PPh 26 instead of the no-NPWP surcharge). */
+    const isNonResident = (idType) => idType === ID_TYPE.FOREIGN || idType === ID_TYPE.PASSPORT;
+
+    /** Coretax BuyerDocument value of an ID type. */
+    const CORETAX_DOCUMENT = Object.freeze({ NPWP: 'TIN', NIK: 'National ID', FOREIGN: 'Other ID', PASSPORT: 'Passport', OTHER: 'Other ID' });
     const HEAD_OFFICE_SUFFIX = '000000';
 
     const digitsOnly = (value) => String(value === null || value === undefined ? '' : value).replace(/[^0-9]/g, '');
@@ -57,12 +70,13 @@ define([], () => {
             return { valid: false, idType, tin: '', nitku: '', errors: ['Tax ID type is not set.'], warnings };
         }
 
-        if (idType === ID_TYPE.FOREIGN) {
+        if (isFreeText(idType)) {
+            const label = { FOREIGN: 'Foreign TIN', PASSPORT: 'Passport number', OTHER: 'Other ID number' }[idType];
             tin = String(input.tin || '').trim();
             if (!tin) {
-                errors.push('Foreign TIN is required for non-resident recipients (PPh 26).');
+                errors.push(idType === ID_TYPE.FOREIGN ? 'Foreign TIN is required for non-resident recipients (PPh 26).' : `${label} is required.`);
             } else if (tin.length > 50) {
-                errors.push('Foreign TIN must not exceed 50 characters.');
+                errors.push(`${label} must not exceed 50 characters.`);
             }
             return { valid: errors.length === 0, idType, tin, nitku: '', errors, warnings };
         }
@@ -106,5 +120,5 @@ define([], () => {
         return d.length === 16 ? `${d.substring(0, 4)}.${d.substring(4, 8)}.${d.substring(8, 12)}.${d.substring(12)}` : d;
     };
 
-    return { ID_TYPE, HEAD_OFFICE_SUFFIX, digitsOnly, validate, checkNik, formatNpwp16 };
+    return { ID_TYPE, FREE_TEXT, CORETAX_DOCUMENT, HEAD_OFFICE_SUFFIX, digitsOnly, isFreeText, isNonResident, validate, checkNik, formatNpwp16 };
 });

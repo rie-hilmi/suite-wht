@@ -1,0 +1,23 @@
+<transactionbodycustomfield scriptid="custbody_idl_kmk_rate">
+  <applyformatting>T</applyformatting>
+  <defaultchecked>F</defaultchecked>
+  <description>Ministry of Finance rate for the transaction currency on the tax invoice date, from IDL Kurs Pajak. 1 for IDR.</description>
+  <displaytype>NORMAL</displaytype>
+  <encryptatrest>F</encryptatrest>
+  <fieldtype>FLOAT</fieldtype>
+  <globalsearch>F</globalsearch>
+  <help>Ministry of Finance rate for the transaction currency on the tax invoice date, from IDL Kurs Pajak. 1 for IDR.</help>
+  <isformula>F</isformula>
+  <ismandatory>F</ismandatory>
+  <isparent>F</isparent>
+  <label>Kurs KMK (IDR)</label>
+  <storevalue>T</storevalue>
+  <bodycustomerpayment>F</bodycustomerpayment>
+  <bodyexpensereport>F</bodyexpensereport>
+  <bodyjournal>F</bodyjournal>
+  <bodypurchase>T</bodypurchase>
+  <bodysale>T</bodysale>
+  <bodyvendorpayment>F</bodyvendorpayment>
+  <showinlist>T</showinlist>
+  <subtab>[scriptid=custtab_idl_vat_txn]</subtab>
+</transactionbodycustomfield>

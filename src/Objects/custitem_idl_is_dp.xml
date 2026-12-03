@@ -1,0 +1,27 @@
+<itemcustomfield scriptid="custitem_idl_is_dp">
+  <accesslevel>2</accesslevel>
+  <appliestogroup>F</appliestogroup>
+  <appliestoinventory>T</appliestoinventory>
+  <appliestoitemassembly>T</appliestoitemassembly>
+  <appliestokit>T</appliestokit>
+  <appliestononinventory>T</appliestononinventory>
+  <appliestoothercharge>T</appliestoothercharge>
+  <appliestopricelist>F</appliestopricelist>
+  <appliestoservice>T</appliestoservice>
+  <applyformatting>F</applyformatting>
+  <defaultchecked>F</defaultchecked>
+  <description>Positive lines of this item make a down payment invoice; negative lines (deduction of an earlier down payment) a settlement invoice.</description>
+  <displaytype>NORMAL</displaytype>
+  <encryptatrest>F</encryptatrest>
+  <fieldtype>CHECKBOX</fieldtype>
+  <globalsearch>F</globalsearch>
+  <help>Positive lines of this item make a down payment invoice; negative lines (deduction of an earlier down payment) a settlement invoice.</help>
+  <isformula>F</isformula>
+  <ismandatory>F</ismandatory>
+  <isparent>F</isparent>
+  <label>Down Payment Item (Uang Muka)</label>
+  <storevalue>T</storevalue>
+  <itemsubtype>BOTH</itemsubtype>
+  <searchlevel>2</searchlevel>
+  <showinlist>F</showinlist>
+</itemcustomfield>

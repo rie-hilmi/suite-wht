@@ -1,0 +1,24 @@
+<usereventscript scriptid="customscript_idl_ue_branch">
+  <description>Validates NITKU branches, keeps one default branch per customer/vendor or subsidiary and copies its NITKU to the entity or IDL Setup.</description>
+  <isinactive>F</isinactive>
+  <name>IDL NITKU Branch (UE)</name>
+  <notifyadmins>F</notifyadmins>
+  <notifyowner>T</notifyowner>
+  <scriptfile>[/SuiteScripts/id_vat/idl_ue_branch.js]</scriptfile>
+  <scriptdeployments>
+    <scriptdeployment scriptid="customdeploy_idl_ue_branch">
+      <allroles>T</allroles>
+      <isdeployed>T</isdeployed>
+      <loglevel>AUDIT</loglevel>
+      <recordtype>[scriptid=customrecord_idl_branch]</recordtype>
+      <status>RELEASED</status>
+    </scriptdeployment>
+    <scriptdeployment scriptid="customdeploy_idl_ue_branch_s">
+      <allroles>T</allroles>
+      <isdeployed>T</isdeployed>
+      <loglevel>AUDIT</loglevel>
+      <recordtype>[scriptid=customrecord_idl_branch_s]</recordtype>
+      <status>RELEASED</status>
+    </scriptdeployment>
+  </scriptdeployments>
+</usereventscript>

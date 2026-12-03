@@ -1,0 +1,9 @@
+<customglplugin scriptid="customscript_idl_gl_kmk">
+  <description>Posts the difference between VAT at the transaction exchange rate and VAT at Kurs KMK to the KMK FX gain/loss accounts of the IDL Setup.</description>
+  <isinactive>F</isinactive>
+  <name>IDL Kurs KMK VAT Adjustment (Custom GL)</name>
+  <notifyadmins>F</notifyadmins>
+  <notifyowner>T</notifyowner>
+  <scriptfile>[/SuiteScripts/id_vat/idl_vat_gl_kmk.js]</scriptfile>
+  <status>RELEASED</status>
+</customglplugin>

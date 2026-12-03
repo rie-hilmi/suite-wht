@@ -12,7 +12,7 @@ implementing regulations) requires something different.
 
 | Standard SuiteApp behaviour | IDWHT implementation |
 |---|---|
-| Withholding tax **setup per nexus/subsidiary** | `IDWHT Setup` custom record, one per subsidiary |
+| Withholding tax **setup per nexus/subsidiary** | `IDL Setup` custom record (shared with VAT), one per subsidiary |
 | **Tax types** with purchase/sales accounts | `IDWHT Tax Type`: payable account, prepaid account, sales item |
 | **Tax codes** with rate, % of base, effective dates, "available on" purchases/sales | `IDWHT Tax Code` (+ Kode Objek Pajak, KJS, method) |
 | Default WHT code on **vendor/customer** | `Default WHT Code` on the entity's *Withholding Tax (PPh)* subtab |
@@ -27,7 +27,7 @@ implementing regulations) requires something different.
 
 ### 2.1 Tax point (saat terutang)
 PPh 21/22/23/26/4(2)/15 is due at the **earliest** of payment, *disediakan untuk dibayarkan* (accrual)
-or due date. Both options of the standard SuiteApp are offered, chosen per subsidiary in IDWHT Setup:
+or due date. Both options of the standard SuiteApp are offered, chosen per subsidiary in IDL Setup:
 
 * **Tax Point for Purchases = Accrual** (default): WHT is posted on the bill. The tax point date defaults
   to the transaction date, may be set **earlier** (e.g. you paid before the invoice arrived) but never

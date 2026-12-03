@@ -1,0 +1,29 @@
+<customlist scriptid="customlist_idl_queue_status">
+  <customvalues>
+    <customvalue scriptid="val_idl_q_pending">
+      <isinactive>F</isinactive>
+      <value>Pending</value>
+    </customvalue>
+    <customvalue scriptid="val_idl_q_processing">
+      <isinactive>F</isinactive>
+      <value>Processing</value>
+    </customvalue>
+    <customvalue scriptid="val_idl_q_done">
+      <isinactive>F</isinactive>
+      <value>Done</value>
+    </customvalue>
+    <customvalue scriptid="val_idl_q_nodata">
+      <isinactive>F</isinactive>
+      <value>Done - No Matching Transactions</value>
+    </customvalue>
+    <customvalue scriptid="val_idl_q_error">
+      <isinactive>F</isinactive>
+      <value>Error</value>
+    </customvalue>
+  </customvalues>
+  <description>Indonesia Localization (IDL). Do not rename values: scripts resolve them by script ID.</description>
+  <isinactive>F</isinactive>
+  <ismatrixoption>F</ismatrixoption>
+  <isordered>T</isordered>
+  <name>IDL Coretax XML Queue Status</name>
+</customlist>

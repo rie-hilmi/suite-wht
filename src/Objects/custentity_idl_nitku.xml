@@ -1,0 +1,25 @@
+<entitycustomfield scriptid="custentity_idl_nitku">
+  <accesslevel>2</accesslevel>
+  <appliestocontact>F</appliestocontact>
+  <appliestocustomer>T</appliestocustomer>
+  <appliestoemployee>F</appliestoemployee>
+  <appliestopartner>F</appliestopartner>
+  <appliestovendor>T</appliestovendor>
+  <applyformatting>F</applyformatting>
+  <defaultchecked>F</defaultchecked>
+  <description>22-digit place-of-business ID. Defaults to NPWP + 000000 (head office). Set automatically by the default IDL Counterparty Branch.</description>
+  <displaytype>NORMAL</displaytype>
+  <encryptatrest>F</encryptatrest>
+  <fieldtype>TEXT</fieldtype>
+  <globalsearch>F</globalsearch>
+  <help>22-digit place-of-business ID. Defaults to NPWP + 000000 (head office). Set automatically by the default IDL Counterparty Branch.</help>
+  <isformula>F</isformula>
+  <ismandatory>F</ismandatory>
+  <isparent>F</isparent>
+  <label>Default NITKU</label>
+  <maxlength>22</maxlength>
+  <storevalue>T</storevalue>
+  <searchlevel>2</searchlevel>
+  <showinlist>F</showinlist>
+  <subtab>[scriptid=custtab_idl_ent]</subtab>
+</entitycustomfield>

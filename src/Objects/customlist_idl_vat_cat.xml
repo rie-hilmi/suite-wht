@@ -1,0 +1,37 @@
+<customlist scriptid="customlist_idl_vat_cat">
+  <customvalues>
+    <customvalue scriptid="val_idl_vc_standard">
+      <isinactive>F</isinactive>
+      <value>Standard - 12% on DPP Nilai Lain 11/12 (PMK 131/2024)</value>
+    </customvalue>
+    <customvalue scriptid="val_idl_vc_luxury">
+      <isinactive>F</isinactive>
+      <value>Luxury Goods - 12% on full DPP (with PPnBM)</value>
+    </customvalue>
+    <customvalue scriptid="val_idl_vc_specific">
+      <isinactive>F</isinactive>
+      <value>Specific DPP / Besaran Tertentu</value>
+    </customvalue>
+    <customvalue scriptid="val_idl_vc_notcollected">
+      <isinactive>F</isinactive>
+      <value>VAT Not Collected (Kode 07)</value>
+    </customvalue>
+    <customvalue scriptid="val_idl_vc_exempt">
+      <isinactive>F</isinactive>
+      <value>VAT Exempt (Kode 08)</value>
+    </customvalue>
+    <customvalue scriptid="val_idl_vc_zero">
+      <isinactive>F</isinactive>
+      <value>Zero-Rated (Export)</value>
+    </customvalue>
+    <customvalue scriptid="val_idl_vc_outofscope">
+      <isinactive>F</isinactive>
+      <value>Out of Scope - not reported</value>
+    </customvalue>
+  </customvalues>
+  <description>Indonesia Localization (IDL). Do not rename values: scripts resolve them by script ID.</description>
+  <isinactive>F</isinactive>
+  <ismatrixoption>F</ismatrixoption>
+  <isordered>T</isordered>
+  <name>IDL VAT Category</name>
+</customlist>

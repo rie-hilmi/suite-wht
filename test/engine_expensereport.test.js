@@ -36,6 +36,8 @@ function engineWith(overrides, setupOverrides) {
     const config = Object.assign({
         getSetup: () => Object.assign({ enabled: true, rounding: 'DOWN', roundingPrecision: 1, requireKurs: true, purchaseTaxPoint: 'ACCRUAL', salesTaxPoint: 'ACCRUAL', lineTaxCode: '' }, setupOverrides),
         getEntity: (id) => VENDORS[id] || null,
+        getBranchNitku: (id) => ({ b1: '0123456789012345000123', bad: '9999999999999999000001' }[id] || ''),
+        getBaseCurrency: () => ({ id: '1', iso: 'IDR', precision: 0 }),
         toIso: (d) => (typeof d === 'string' ? d : iso(d)),
         fromIso: (s) => new Date(`${s}T00:00:00Z`),
         getCurrency: () => ({ iso: 'IDR', precision: 0 }),
@@ -192,4 +194,31 @@ test('bill: rounding method and precision from setup', () => {
         expense: [{ account: '500', amount: 5556, [C.COL.CODE]: 'c23' }] // 111.12
     });
     assert.equal(engine.process({ rec, recordType: 'vendorbill' }).codes[0].wht, 120);
+});
+
+test('bill: counterparty branch NITKU overrides the default NITKU', () => {
+    const engine = engineWith();
+    const rec = mockRecord('vendorbill', { subsidiary: '1', entity: 'v1', trandate: '2026-11-20', currency: '1', [C.IDL_BODY.BRANCH]: 'b1' }, {
+        expense: [{ account: '500', amount: 1000000, [C.COL.CODE]: 'c23' }], item: []
+    });
+    const s = engine.process({ rec, recordType: 'vendorbill' });
+    assert.equal(s.entity.nitku, '0123456789012345000123');
+    rec.body[C.IDL_BODY.BRANCH] = 'bad';
+    assert.throws(() => engine.process({ rec, recordType: 'vendorbill' }), /must be 22 digits and start with the counterparty NPWP/);
+});
+
+test('Kurs: the transaction rate stands in for KMK only when the base currency is IDR', () => {
+    const usdBill = () => mockRecord('vendorbill', { subsidiary: '1', entity: 'v1', trandate: '2026-11-20', currency: '2', exchangerate: 15000 }, {
+        expense: [{ account: '500', amount: 100, [C.COL.CODE]: 'c23' }], item: []
+    });
+    const usd = { getCurrency: (id) => (String(id) === '2' ? { iso: 'USD', precision: 2 } : { iso: 'IDR', precision: 0 }) };
+    // IDR book, Require Kurs off: falls back to the transaction rate with a warning.
+    const idrBook = engineWith(usd, { requireKurs: false });
+    const s = idrBook.process({ rec: usdBill(), recordType: 'vendorbill' });
+    assert.equal(s.kurs, 15000);
+    // USD book: the exchange rate converts to USD, never to IDR, so a KMK rate is mandatory.
+    const usdBook = engineWith(Object.assign({}, usd, { getBaseCurrency: () => ({ id: '2', iso: 'USD', precision: 2 }) }), { requireKurs: false });
+    const rec = usdBill();
+    rec.body.exchangerate = 1;
+    assert.throws(() => usdBook.process({ rec, recordType: 'vendorbill' }), /always required because the subsidiary's base currency is USD/);
 });

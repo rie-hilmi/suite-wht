@@ -1,6 +1,8 @@
 /**
  * idwht_constants.js
  * Shared identifiers for the Indonesia Withholding Tax (IDWHT) customization.
+ * IDs prefixed _idl_ belong to objects shared with the VAT module (Indonesia Localization, IDL):
+ * setup, Kurs Pajak, entity tax identity, NITKU branches, ID type and rounding lists.
  * Plain AMD module - no N/ dependencies, safe for client and server use.
  *
  * @NApiVersion 2.1
@@ -9,12 +11,12 @@
 define([], () => {
 
     const RECORD = Object.freeze({
-        SETUP: 'customrecord_idwht_setup',
+        SETUP: 'customrecord_idl_setup',
         TYPE: 'customrecord_idwht_type',
         CODE: 'customrecord_idwht_code',
         KOP: 'customrecord_idwht_kop',
         CERT: 'customrecord_idwht_cert',
-        KURS: 'customrecord_idwht_kurs',
+        KURS: 'customrecord_idl_kurs',
         REGISTER: 'customrecord_idwht_reg'
     });
 
@@ -24,12 +26,17 @@ define([], () => {
         METHOD: 'customlist_idwht_method',
         AVAILABILITY: 'customlist_idwht_avail',
         TAXPOINT: 'customlist_idwht_taxpoint',
-        ROUNDING: 'customlist_idwht_rounding',
+        ROUNDING: 'customlist_idl_rounding',
         FACILITY: 'customlist_idwht_facility',
-        IDTYPE: 'customlist_idwht_idtype',
+        IDTYPE: 'customlist_idl_idtype',
         DIRECTION: 'customlist_idwht_direction',
         STATUS: 'customlist_idwht_status',
-        DOCTYPE: 'customlist_idwht_doctype'
+        DOCTYPE: 'customlist_idwht_doctype',
+        // VAT (PPN) lists: resolved by the same single SuiteQL statement as the WHT lists.
+        VAT_CATEGORY: 'customlist_idl_vat_cat',
+        DP_FLAG: 'customlist_idl_dp_flag',
+        QUEUE_STATUS: 'customlist_idl_queue_status',
+        GOODS_OPT: 'customlist_idl_goods_opt'
     });
 
     /** Custom list value script IDs (resolved to internal IDs at runtime by idwht_lists). */
@@ -39,12 +46,19 @@ define([], () => {
         METHOD: { FLAT: 'val_idwht_flat', PROGRESSIVE: 'val_idwht_progressive' },
         AVAILABILITY: { PURCHASE: 'val_idwht_avail_purchase', SALE: 'val_idwht_avail_sale', BOTH: 'val_idwht_avail_both' },
         TAXPOINT: { ACCRUAL: 'val_idwht_tp_accrual', PAYMENT: 'val_idwht_tp_payment' },
-        ROUNDING: { NONE: 'val_idwht_round_none', UP: 'val_idwht_round_up', DOWN: 'val_idwht_round_down', HALF_UP: 'val_idwht_round_halfup' },
+        ROUNDING: { NONE: 'val_idl_round_none', UP: 'val_idl_round_up', DOWN: 'val_idl_round_down', HALF_UP: 'val_idl_round_halfup' },
         FACILITY: { NONE: 'val_idwht_fac_none', SKB: 'val_idwht_fac_skb', PP55: 'val_idwht_fac_pp55', TREATY: 'val_idwht_fac_treaty', DTP: 'val_idwht_fac_dtp' },
-        IDTYPE: { NPWP: 'val_idwht_id_npwp', NIK: 'val_idwht_id_nik', FOREIGN: 'val_idwht_id_foreign' },
+        IDTYPE: { NPWP: 'val_idl_id_npwp', NIK: 'val_idl_id_nik', FOREIGN: 'val_idl_id_foreign', PASSPORT: 'val_idl_id_passport', OTHER: 'val_idl_id_other' },
         DIRECTION: { PURCHASE: 'val_idwht_dir_purchase', SALES_WITHHELD: 'val_idwht_dir_sales_wh', SALES_COLLECTED: 'val_idwht_dir_sales_col' },
         STATUS: { DRAFT: 'val_idwht_st_draft', READY: 'val_idwht_st_ready', REPORTED: 'val_idwht_st_reported', AWAITING_BP: 'val_idwht_st_awaiting', BP_RECEIVED: 'val_idwht_st_received', CANCELLED: 'val_idwht_st_cancelled' },
-        DOCTYPE: { INVOICE: 'val_idwht_doc_invoice', TAX_INVOICE: 'val_idwht_doc_faktur', CONTRACT: 'val_idwht_doc_contract', PAYMENT_PROOF: 'val_idwht_doc_payment', OTHER: 'val_idwht_doc_other' }
+        DOCTYPE: { INVOICE: 'val_idwht_doc_invoice', TAX_INVOICE: 'val_idwht_doc_faktur', CONTRACT: 'val_idwht_doc_contract', PAYMENT_PROOF: 'val_idwht_doc_payment', OTHER: 'val_idwht_doc_other' },
+        VAT_CATEGORY: {
+            STANDARD: 'val_idl_vc_standard', LUXURY: 'val_idl_vc_luxury', SPECIFIC: 'val_idl_vc_specific',
+            NOT_COLLECTED: 'val_idl_vc_notcollected', EXEMPT: 'val_idl_vc_exempt', ZERO: 'val_idl_vc_zero', OUT_OF_SCOPE: 'val_idl_vc_outofscope'
+        },
+        DP_FLAG: { NORMAL: 'val_idl_dp_normal', DOWN_PAYMENT: 'val_idl_dp_downpayment', SETTLEMENT: 'val_idl_dp_settlement' },
+        QUEUE_STATUS: { PENDING: 'val_idl_q_pending', PROCESSING: 'val_idl_q_processing', DONE: 'val_idl_q_done', ERROR: 'val_idl_q_error', NO_DATA: 'val_idl_q_nodata' },
+        GOODS_OPT: { GOODS: 'val_idl_opt_goods', SERVICES: 'val_idl_opt_services' }
     });
 
     const BODY = Object.freeze({
@@ -72,29 +86,43 @@ define([], () => {
 
     const ENTITY = Object.freeze({
         CODE: 'custentity_idwht_code',
-        IDTYPE: 'custentity_idwht_idtype',
-        TIN: 'custentity_idwht_tin',
-        NITKU: 'custentity_idwht_nitku',
-        COUNTRY: 'custentity_idwht_country',
+        IDTYPE: 'custentity_idl_idtype',
+        TIN: 'custentity_idl_tin',
+        NITKU: 'custentity_idl_nitku',
+        COUNTRY: 'custentity_idl_country',
         GROSSUP: 'custentity_idwht_grossup'
+    });
+
+    /** Shared (IDL) transaction fields read by the WHT engine. */
+    const IDL_BODY = Object.freeze({
+        BRANCH: 'custbody_idl_branch'
+    });
+
+    /** Shared (IDL) NITKU branch records. */
+    const BRANCH = Object.freeze({
+        RECORD: 'customrecord_idl_branch',
+        ENTITY: 'custrecord_idl_branch_entity',
+        NITKU: 'custrecord_idl_branch_nitku',
+        ADDRESS: 'custrecord_idl_branch_address',
+        DEFAULT: 'custrecord_idl_branch_default'
     });
 
     const ITEM = Object.freeze({ CODE: 'custitem_idwht_code' });
     const ACCOUNT = Object.freeze({ CODE: 'custrecord_idwht_acct_code' });
 
     const SETUP = Object.freeze({
-        SUBSIDIARY: 'custrecord_idwht_set_subsidiary',
-        ENABLED: 'custrecord_idwht_set_enabled',
-        PURCHASE_TAXPOINT: 'custrecord_idwht_set_purch_tp',
-        SALES_TAXPOINT: 'custrecord_idwht_set_sales_tp',
-        ROUNDING: 'custrecord_idwht_set_rounding',
-        ROUNDING_PRECISION: 'custrecord_idwht_set_round_prec',
-        REQUIRE_KURS: 'custrecord_idwht_set_req_kurs',
-        LOCK_REPORTED: 'custrecord_idwht_set_lock',
-        NPWP: 'custrecord_idwht_set_npwp',
-        NITKU: 'custrecord_idwht_set_nitku',
-        SIGNER: 'custrecord_idwht_set_signer',
-        LINE_TAXCODE: 'custrecord_idwht_set_taxcode'
+        SUBSIDIARY: 'custrecord_idl_set_subsidiary',
+        ENABLED: 'custrecord_idl_set_enabled',
+        PURCHASE_TAXPOINT: 'custrecord_idl_set_purch_tp',
+        SALES_TAXPOINT: 'custrecord_idl_set_sales_tp',
+        ROUNDING: 'custrecord_idl_set_rounding',
+        ROUNDING_PRECISION: 'custrecord_idl_set_round_prec',
+        REQUIRE_KURS: 'custrecord_idl_set_req_kurs',
+        LOCK_REPORTED: 'custrecord_idl_set_lock',
+        NPWP: 'custrecord_idl_set_npwp',
+        NITKU: 'custrecord_idl_set_nitku',
+        SIGNER: 'custrecord_idl_set_signer',
+        LINE_TAXCODE: 'custrecord_idl_set_taxcode'
     });
 
     const TYPE = Object.freeze({
@@ -145,12 +173,12 @@ define([], () => {
     });
 
     const KURS = Object.freeze({
-        CURRENCY: 'custrecord_idwht_kurs_currency',
-        RATE: 'custrecord_idwht_kurs_rate',
-        UNITS: 'custrecord_idwht_kurs_units',
-        VALID_FROM: 'custrecord_idwht_kurs_from',
-        VALID_TO: 'custrecord_idwht_kurs_to',
-        KMK: 'custrecord_idwht_kurs_kmk'
+        CURRENCY: 'custrecord_idl_kurs_currency',
+        RATE: 'custrecord_idl_kurs_rate',
+        UNITS: 'custrecord_idl_kurs_units',
+        VALID_FROM: 'custrecord_idl_kurs_from',
+        VALID_TO: 'custrecord_idl_kurs_to',
+        KMK: 'custrecord_idl_kurs_kmk'
     });
 
     const REG = Object.freeze({
@@ -235,7 +263,7 @@ define([], () => {
     const SUMMARY_VERSION = 1;
 
     return {
-        RECORD, LIST, VAL, BODY, COL, ENTITY, ITEM, ACCOUNT, SETUP, TYPE, CODE, KOP, CERT, KURS, REG,
+        RECORD, LIST, VAL, BODY, COL, ENTITY, IDL_BODY, BRANCH, ITEM, ACCOUNT, SETUP, TYPE, CODE, KOP, CERT, KURS, REG,
         TRANSACTIONS, SKIP_ITEM_TYPES, IDR, CACHE_NAME, CACHE_TTL, SUMMARY_VERSION
     };
 });

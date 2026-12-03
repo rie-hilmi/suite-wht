@@ -1,0 +1,18 @@
+<suitelet scriptid="customscript_idl_sl_xml">
+  <description>Creates a Coretax XML request for one transaction (form button) or for a period and shows the request status.</description>
+  <isinactive>F</isinactive>
+  <name>IDL Coretax XML (SL)</name>
+  <notifyadmins>F</notifyadmins>
+  <notifyowner>T</notifyowner>
+  <scriptfile>[/SuiteScripts/id_vat/idl_vat_sl_xml.js]</scriptfile>
+  <scriptdeployments>
+    <scriptdeployment scriptid="customdeploy_idl_sl_xml">
+      <allroles>T</allroles>
+      <isdeployed>T</isdeployed>
+      <isonline>F</isonline>
+      <loglevel>AUDIT</loglevel>
+      <status>RELEASED</status>
+      <title>Coretax e-Faktur XML</title>
+    </scriptdeployment>
+  </scriptdeployments>
+</suitelet>

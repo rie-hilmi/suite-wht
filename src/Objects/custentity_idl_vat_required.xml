@@ -1,0 +1,24 @@
+<entitycustomfield scriptid="custentity_idl_vat_required">
+  <accesslevel>2</accesslevel>
+  <appliestocontact>F</appliestocontact>
+  <appliestocustomer>T</appliestocustomer>
+  <appliestoemployee>F</appliestoemployee>
+  <appliestopartner>F</appliestopartner>
+  <appliestovendor>T</appliestovendor>
+  <applyformatting>F</applyformatting>
+  <defaultchecked>T</defaultchecked>
+  <description>Default of "Require Coretax Reporting" on transactions with this customer or vendor.</description>
+  <displaytype>NORMAL</displaytype>
+  <encryptatrest>F</encryptatrest>
+  <fieldtype>CHECKBOX</fieldtype>
+  <globalsearch>F</globalsearch>
+  <help>Default of "Require Coretax Reporting" on transactions with this customer or vendor.</help>
+  <isformula>F</isformula>
+  <ismandatory>F</ismandatory>
+  <isparent>F</isparent>
+  <label>Require Coretax Reporting</label>
+  <storevalue>T</storevalue>
+  <searchlevel>2</searchlevel>
+  <showinlist>F</showinlist>
+  <subtab>[scriptid=custtab_idl_ent]</subtab>
+</entitycustomfield>

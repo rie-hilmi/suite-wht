@@ -1,0 +1,29 @@
+<customlist scriptid="customlist_idl_idtype">
+  <customvalues>
+    <customvalue scriptid="val_idl_id_npwp">
+      <isinactive>F</isinactive>
+      <value>NPWP (16 digits)</value>
+    </customvalue>
+    <customvalue scriptid="val_idl_id_nik">
+      <isinactive>F</isinactive>
+      <value>NIK (resident individual)</value>
+    </customvalue>
+    <customvalue scriptid="val_idl_id_foreign">
+      <isinactive>F</isinactive>
+      <value>Foreign TIN (non-resident)</value>
+    </customvalue>
+    <customvalue scriptid="val_idl_id_passport">
+      <isinactive>F</isinactive>
+      <value>Passport</value>
+    </customvalue>
+    <customvalue scriptid="val_idl_id_other">
+      <isinactive>F</isinactive>
+      <value>Other ID</value>
+    </customvalue>
+  </customvalues>
+  <description>Indonesia Localization (IDL). Do not rename values: scripts resolve them by script ID.</description>
+  <isinactive>F</isinactive>
+  <ismatrixoption>F</ismatrixoption>
+  <isordered>T</isordered>
+  <name>IDL Tax ID Type</name>
+</customlist>

@@ -1,0 +1,25 @@
+<transactionbodycustomfield scriptid="custbody_idl_branch_s">
+  <applyformatting>F</applyformatting>
+  <defaultchecked>F</defaultchecked>
+  <description>Our place of business issuing the faktur. Blank = the NITKU of the IDL Setup.</description>
+  <displaytype>NORMAL</displaytype>
+  <encryptatrest>F</encryptatrest>
+  <fieldtype>SELECT</fieldtype>
+  <globalsearch>F</globalsearch>
+  <help>Our place of business issuing the faktur. Blank = the NITKU of the IDL Setup.</help>
+  <isformula>F</isformula>
+  <ismandatory>F</ismandatory>
+  <isparent>F</isparent>
+  <label>Our Branch (Seller NITKU)</label>
+  <onparentdelete>NO_ACTION</onparentdelete>
+  <selectrecordtype>[scriptid=customrecord_idl_branch_s]</selectrecordtype>
+  <storevalue>T</storevalue>
+  <bodycustomerpayment>F</bodycustomerpayment>
+  <bodyexpensereport>F</bodyexpensereport>
+  <bodyjournal>F</bodyjournal>
+  <bodypurchase>T</bodypurchase>
+  <bodysale>T</bodysale>
+  <bodyvendorpayment>F</bodyvendorpayment>
+  <showinlist>T</showinlist>
+  <subtab>[scriptid=custtab_idl_vat_txn]</subtab>
+</transactionbodycustomfield>

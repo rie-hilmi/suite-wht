@@ -80,7 +80,7 @@ define(['N/search', 'N/record', './idwht_constants', './idwht_lists', './idwht_c
         }
         if (!d.kop) { issues.push('Kode Objek Pajak is missing on the tax code.'); }
         if (!d.tin) { issues.push('Counterparty NPWP/NIK/TIN is missing or invalid.'); }
-        if (d.idType === 'FOREIGN' && !d.country) { issues.push('Country of residence is required for non-residents.'); }
+        if ((d.idType === 'FOREIGN' || d.idType === 'PASSPORT') && !d.country) { issues.push('Country of residence is required for non-residents.'); }
         if (d.facility !== 'NONE' && !d.certNumber) { issues.push('Facility certificate number is missing.'); }
         if (!d.docNumber) { issues.push('Reference document number is missing.'); }
         return issues;
@@ -186,7 +186,7 @@ define(['N/search', 'N/record', './idwht_constants', './idwht_lists', './idwht_c
             surcharge: code.surcharge,
             grossUp: code.grossUp,
             posted: code.posted,
-            tin: e.tinValid || e.idType === 'FOREIGN' ? e.tin : '',
+            tin: e.tinValid && e.idType !== 'OTHER' ? e.tin : '',
             idType: e.idType,
             nitku: e.nitku,
             country: e.country,

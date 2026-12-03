@@ -86,16 +86,42 @@ are restricted to the Administrator role (add your tax/accounting roles to their
    `24-104-14`, with description, article and form); `setup-data/kode_objek_pajak_import_template.csv` can
    be used with the CSV import.
    **IDWHT Tax Code** – select the **Kode Objek Pajak** on each code, fill KJS; review rates.
-5. **IDWHT Setup** – one per subsidiary: withholder NPWP (16) and NITKU (22), **tax point for purchases**
+5. **IDL Setup** (shared with VAT) – one per subsidiary: withholder NPWP (16) and NITKU (22), **tax point for purchases**
    and for withholding by customers (accrual / payment), **WHT rounding method and precision**,
    *Require Kurs Pajak*, *Lock Reported Transactions*, and the internal ID of a non-taxable VAT code for the
    generated lines (legacy tax).
-6. **Vendors / customers** – *Withholding Tax (PPh)* subtab: tax ID type, NPWP/NIK/foreign TIN, NITKU,
-   country (non-residents), default WHT code, gross-up.
+6. **Vendors / customers** – *Indonesian Tax* subtab (shared with VAT): tax ID type, NPWP/NIK/foreign TIN /
+   passport, default NITKU, country (non-residents); branches in **IDL Counterparty Branch (NITKU)**.
+   *Withholding Tax (PPh)* subtab: default WHT code, gross-up.
 7. **Items / expense accounts** – optional *Default WHT Code* (the tax object usually depends on the service).
 8. **Certificates** – IDWHT Tax Facility Certificate for SKB, PP 55 (with replacement code
    `PPh4(2)-UMKM0.5`), tax treaty (rate) or DTP.
 9. **Kurs Pajak** – import the weekly KMK rates (template in `setup-data/`). Re-run the Setup Check.
+
+## VAT (PPN) and Coretax e-Faktur (`SuiteScripts/id_vat`)
+
+Requires the **Custom GL Lines Plug-in** feature (Kurs KMK adjustment).
+
+1. **IDL Setup** – VAT section: enable VAT, default *Require Coretax Reporting*, WAPU threshold, XML folder,
+   **KMK FX Gain / Loss accounts**. Seller NITKU per branch in **IDL Subsidiary Branch (NITKU)**.
+2. **VAT Setup Check Suitelet** → *Create Reference Data*: Kode Transaksi 01-10, the default Coretax XML
+   searches (`customsearch_idl_xml_*`), the service types FK / DK / DM / RDK / RDM and an XML folder.
+3. **IDL VAT Code Mapping** – one per tax code (or tax group) used on sales and purchases: category
+   (standard 12% on DPP Nilai Lain 11/12, luxury with PPnBM, exempt, not collected, zero, out of scope),
+   PPnBM rate, output / input VAT account (for the Kurs KMK adjustment), optional default Kode Transaksi.
+4. Reference lists from DJP (CSV import): **IDL Coretax Unit of Measure**, **IDL Coretax Goods / Services
+   Code**, **IDL Keterangan Tambahan**, Dokumen Lain *Jenis Transaksi / Jenis Dokumen*.
+5. Items: *Coretax Goods / Services Code*, *Coretax Unit*, *Down Payment Item*. Customers: *Name / Address on
+   Faktur*, *Require Coretax Reporting*, *VAT Collector (WAPU)*, default Kode Transaksi.
+
+On save of an invoice, cash sale, credit memo, bill or bill credit the VAT user event fills the
+*VAT (PPN) / e-Faktur* subtab: Kurs KMK, DPP / DPP Nilai Lain / PPN / PPnBM in Rupiah per line and in total,
+the Coretax snapshot (seller / buyer identity and codes) and, for foreign currency, the **Kurs KMK VAT
+difference** posted by the Custom GL plug-in (e.g. USD 100 + VAT 11 at rate 15,000 with KMK 14,000:
+Dr VAT 11,000 / Cr KMK FX gain 11,000). Generate XML with the **Generate e-Faktur XML** button on a
+transaction, or create an **IDL Coretax XML Request** for a period. The XML layout is changed without code:
+the column labels of the service type's saved search are the XML node names, the node order is the
+service type's sequence.
 
 ## Daily use
 

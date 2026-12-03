@@ -32,7 +32,7 @@ define(['N/error', './lib/idwht_constants', './lib/idwht_lists', './lib/idwht_ti
         if (context.type !== E.XEDIT || has(C.ENTITY.TIN)) {
             rec.setValue({ fieldId: C.ENTITY.TIN, value: check.tin });
         }
-        if (idType !== 'FOREIGN' && (context.type !== E.XEDIT || has(C.ENTITY.NITKU))) {
+        if (!tin.isFreeText(idType) && (context.type !== E.XEDIT || has(C.ENTITY.NITKU))) {
             rec.setValue({ fieldId: C.ENTITY.NITKU, value: check.nitku });
         }
     };

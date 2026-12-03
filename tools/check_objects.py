@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Static consistency checks for the IDWHT SDF project (run before `suitecloud project:validate`):
+Static consistency checks for the IDL SDF project (IDWHT + VAT) (run before `suitecloud project:validate`):
   - every Object XML is well-formed and its file name equals its scriptid (<= 40 chars)
   - every <scriptfile> exists in the FileCabinet
   - every custom record / field / list / list value ID referenced in JavaScript exists as an object
@@ -45,7 +45,7 @@ for f in sorted(os.listdir(OBJ)):
         if m and not os.path.isfile(os.path.join(OBJ, m.group(1) + '.xml')):
             errors.append(f'{f}: selectrecordtype references missing {m.group(1)}')
 
-ID_RE = re.compile(r"'((?:custbody|custcol|custentity|custitem|custrecord|customrecord|customlist|customscript|customdeploy|val)_idwht_\w+)'")
+ID_RE = re.compile(r"'((?:custbody|custcol|custentity|custitem|custrecord|customrecord|customlist|customscript|customdeploy|val)_(?:idwht|idl)_\w+)'")
 DEP_RE = re.compile(r"define\(\[([^\]]*)\]")
 js_files = []
 for d, _, files in os.walk(FC):

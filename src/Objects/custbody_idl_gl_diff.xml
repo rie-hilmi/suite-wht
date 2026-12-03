@@ -1,0 +1,23 @@
+<transactionbodycustomfield scriptid="custbody_idl_gl_diff">
+  <applyformatting>T</applyformatting>
+  <defaultchecked>F</defaultchecked>
+  <description>VAT posted at the exchange rate minus VAT at Kurs KMK, in base currency. Posted by the IDL Kurs KMK GL plug-in.</description>
+  <displaytype>INLINE</displaytype>
+  <encryptatrest>F</encryptatrest>
+  <fieldtype>CURRENCY</fieldtype>
+  <globalsearch>F</globalsearch>
+  <help>VAT posted at the exchange rate minus VAT at Kurs KMK, in base currency. Posted by the IDL Kurs KMK GL plug-in.</help>
+  <isformula>F</isformula>
+  <ismandatory>F</ismandatory>
+  <isparent>F</isparent>
+  <label>KMK VAT Difference (Base Currency)</label>
+  <storevalue>T</storevalue>
+  <bodycustomerpayment>F</bodycustomerpayment>
+  <bodyexpensereport>F</bodyexpensereport>
+  <bodyjournal>F</bodyjournal>
+  <bodypurchase>T</bodypurchase>
+  <bodysale>T</bodysale>
+  <bodyvendorpayment>F</bodyvendorpayment>
+  <showinlist>T</showinlist>
+  <subtab>[scriptid=custtab_idl_vat_txn]</subtab>
+</transactionbodycustomfield>

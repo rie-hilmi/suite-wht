@@ -1,0 +1,24 @@
+<entitycustomfield scriptid="custentity_idl_tax_address">
+  <accesslevel>2</accesslevel>
+  <appliestocontact>F</appliestocontact>
+  <appliestocustomer>T</appliestocustomer>
+  <appliestoemployee>F</appliestoemployee>
+  <appliestopartner>F</appliestopartner>
+  <appliestovendor>T</appliestovendor>
+  <applyformatting>F</applyformatting>
+  <defaultchecked>F</defaultchecked>
+  <description>Taxpayer address as registered with DJP. Blank = the default billing address.</description>
+  <displaytype>NORMAL</displaytype>
+  <encryptatrest>F</encryptatrest>
+  <fieldtype>TEXTAREA</fieldtype>
+  <globalsearch>F</globalsearch>
+  <help>Taxpayer address as registered with DJP. Blank = the default billing address.</help>
+  <isformula>F</isformula>
+  <ismandatory>F</ismandatory>
+  <isparent>F</isparent>
+  <label>Address on Faktur</label>
+  <storevalue>T</storevalue>
+  <searchlevel>2</searchlevel>
+  <showinlist>F</showinlist>
+  <subtab>[scriptid=custtab_idl_ent]</subtab>
+</entitycustomfield>

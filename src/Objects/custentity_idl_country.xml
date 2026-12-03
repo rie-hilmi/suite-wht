@@ -1,0 +1,25 @@
+<entitycustomfield scriptid="custentity_idl_country">
+  <accesslevel>2</accesslevel>
+  <appliestocontact>F</appliestocontact>
+  <appliestocustomer>T</appliestocustomer>
+  <appliestoemployee>F</appliestoemployee>
+  <appliestopartner>F</appliestopartner>
+  <appliestovendor>T</appliestovendor>
+  <applyformatting>F</applyformatting>
+  <defaultchecked>F</defaultchecked>
+  <description>Country of residence as required by Coretax (e.g. IDN, SGP). Required for non-residents (PPh 26) and foreign buyers.</description>
+  <displaytype>NORMAL</displaytype>
+  <encryptatrest>F</encryptatrest>
+  <fieldtype>TEXT</fieldtype>
+  <globalsearch>F</globalsearch>
+  <help>Country of residence as required by Coretax (e.g. IDN, SGP). Required for non-residents (PPh 26) and foreign buyers.</help>
+  <isformula>F</isformula>
+  <ismandatory>F</ismandatory>
+  <isparent>F</isparent>
+  <label>Country Code</label>
+  <maxlength>3</maxlength>
+  <storevalue>T</storevalue>
+  <searchlevel>2</searchlevel>
+  <showinlist>F</showinlist>
+  <subtab>[scriptid=custtab_idl_ent]</subtab>
+</entitycustomfield>

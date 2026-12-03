@@ -673,7 +673,7 @@
       <isparent>F</isparent>
       <label>Counterparty ID Type</label>
       <onparentdelete>NO_ACTION</onparentdelete>
-      <selectrecordtype>[scriptid=customlist_idwht_idtype]</selectrecordtype>
+      <selectrecordtype>[scriptid=customlist_idl_idtype]</selectrecordtype>
       <storevalue>T</storevalue>
       <rolerestrict>F</rolerestrict>
       <searchlevel>2</searchlevel>

@@ -1,0 +1,24 @@
+<entitycustomfield scriptid="custentity_idl_is_wapu">
+  <accesslevel>2</accesslevel>
+  <appliestocontact>F</appliestocontact>
+  <appliestocustomer>T</appliestocustomer>
+  <appliestoemployee>F</appliestoemployee>
+  <appliestopartner>F</appliestopartner>
+  <appliestovendor>T</appliestovendor>
+  <applyformatting>F</applyformatting>
+  <defaultchecked>F</defaultchecked>
+  <description>Government treasurer or designated company that collects the VAT itself: Kode Transaksi 02/03 above the WAPU threshold.</description>
+  <displaytype>NORMAL</displaytype>
+  <encryptatrest>F</encryptatrest>
+  <fieldtype>CHECKBOX</fieldtype>
+  <globalsearch>F</globalsearch>
+  <help>Government treasurer or designated company that collects the VAT itself: Kode Transaksi 02/03 above the WAPU threshold.</help>
+  <isformula>F</isformula>
+  <ismandatory>F</ismandatory>
+  <isparent>F</isparent>
+  <label>VAT Collector (WAPU)</label>
+  <storevalue>T</storevalue>
+  <searchlevel>2</searchlevel>
+  <showinlist>F</showinlist>
+  <subtab>[scriptid=custtab_idl_ent]</subtab>
+</entitycustomfield>

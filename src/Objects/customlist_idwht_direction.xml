@@ -13,7 +13,7 @@
       <value>Collected by Us (PPh 22 on Sales)</value>
     </customvalue>
   </customvalues>
-  <description>Indonesia Withholding Tax (IDWHT). Do not rename values: scripts resolve them by script ID.</description>
+  <description>Indonesia Localization (IDL). Do not rename values: scripts resolve them by script ID.</description>
   <isinactive>F</isinactive>
   <ismatrixoption>F</ismatrixoption>
   <isordered>T</isordered>

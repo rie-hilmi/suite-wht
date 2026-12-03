@@ -10,7 +10,7 @@
 define(['N/search', 'N/query', 'N/cache', 'N/format', './idwht_constants', './idwht_lists', './idwht_calc', './idwht_tin'],
     (search, query, cache, format, C, lists, calc, tin) => {
 
-        const CACHE_KEYS = ['lists', 'setups', 'types', 'codes', 'currencies'];
+        const CACHE_KEYS = ['lists', 'setups', 'types', 'codes', 'currencies', 'subcurrencies'];
         const memo = {};
 
         const getCache = () => cache.getCache({ name: C.CACHE_NAME, scope: cache.Scope.PUBLIC });
@@ -198,13 +198,39 @@ define(['N/search', 'N/query', 'N/cache', 'N/format', './idwht_constants', './id
                 nitku: check.nitku,
                 tinValid: check.valid,
                 tinErrors: check.errors,
-                isForeign: idType === 'FOREIGN',
+                isForeign: tin.isNonResident(idType),
                 country: str(v[E.COUNTRY]).toUpperCase(),
                 defaultCode: sel(v[E.CODE]),
                 grossUp: bool(v[E.GROSSUP])
             };
             memo[key] = entity;
             return entity;
+        };
+
+        /** NITKU of a counterparty branch (shared IDL branch record), '' when not found. */
+        const getBranchNitku = (branchId) => {
+            if (!branchId) { return ''; }
+            const key = `branch:${branchId}`;
+            if (memo[key] === undefined) {
+                const v = search.lookupFields({ type: C.BRANCH.RECORD, id: branchId, columns: [C.BRANCH.NITKU] });
+                memo[key] = tin.digitsOnly(v[C.BRANCH.NITKU]);
+            }
+            return memo[key];
+        };
+
+        // ------------------------------------------------------------------ subsidiaries
+        const loadSubsidiaryCurrencies = () => {
+            const map = {};
+            query.runSuiteQL({ query: 'SELECT id, currency FROM subsidiary' }).asMappedResults().forEach((r) => {
+                map[String(r.id)] = str(r.currency);
+            });
+            return map;
+        };
+
+        /** Base (functional) currency of a subsidiary: {id, iso, precision}. IDR when unknown. */
+        const getBaseCurrency = (subsidiaryId) => {
+            const id = cachedJson('subcurrencies', loadSubsidiaryCurrencies)[str(subsidiaryId)] || '';
+            return Object.assign({ id }, getCurrency(id));
         };
 
         // ------------------------------------------------------------------ certificates
@@ -288,6 +314,6 @@ define(['N/search', 'N/query', 'N/cache', 'N/format', './idwht_constants', './id
         return {
             clearCache, toIso, fromIso, toFilterDate, bool,
             getSetups, getSetup, getTypes, getType, getCodes, getCode, getCurrency,
-            getEntity, getCertificates, findCertificate, getKurs, getItemDefaults, getAccountDefaults
+            getEntity, getBranchNitku, getBaseCurrency, getCertificates, findCertificate, getKurs, getItemDefaults, getAccountDefaults
         };
     });

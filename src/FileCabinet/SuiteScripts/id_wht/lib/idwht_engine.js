@@ -292,6 +292,14 @@ define(['N/error', './idwht_constants', './idwht_calc', './idwht_config'], (erro
         if (!lineMode) {
             const entityId = rec.getValue({ fieldId: 'entity' });
             bodyEntity = entityId ? config.getEntity(entityId) : null;
+            // Counterparty branch (NITKU per place of business) selected on the transaction overrides the default.
+            const branchNitku = bodyEntity && !bodyEntity.isForeign ? config.getBranchNitku(rec.getValue({ fieldId: C.IDL_BODY.BRANCH })) : '';
+            if (branchNitku) {
+                if (branchNitku.length !== 22 || branchNitku.substring(0, 16) !== bodyEntity.tin) {
+                    fail('IDWHT_BRANCH', `The NITKU ${branchNitku} of the selected counterparty branch must be 22 digits and start with the counterparty NPWP/NIK ${bodyEntity.tin}.`);
+                }
+                bodyEntity = Object.assign({}, bodyEntity, { nitku: branchNitku });
+            }
             let tpValue = rec.getValue({ fieldId: C.BODY.TAXPOINT_DATE });
             if (!tpValue) {
                 tpValue = rec.getValue({ fieldId: 'trandate' }) || new Date();
@@ -307,6 +315,7 @@ define(['N/error', './idwht_constants', './idwht_calc', './idwht_config'], (erro
         const currencyId = rec.getValue({ fieldId: def.currencyField || 'currency' });
         const currency = config.getCurrency(currencyId);
         const isIdr = currency.iso === C.IDR;
+        const baseCurrency = isIdr ? { iso: C.IDR } : config.getBaseCurrency(rec.getValue({ fieldId: 'subsidiary' }));
         const kursByDate = {};
         const kursFor = (tpIso) => {
             if (isIdr) { return { kurs: 1, kursRef: '' }; }
@@ -315,8 +324,11 @@ define(['N/error', './idwht_constants', './idwht_calc', './idwht_config'], (erro
             let out;
             if (k) {
                 out = { kurs: k.rate, kursRef: k.kmk };
-            } else if (setup.requireKurs) {
-                fail('IDWHT_NO_KURS', `No Kurs Pajak (KMK rate) for ${currency.iso} on ${tpIso}. Enter it under IDWHT Kurs Pajak before saving.`);
+            } else if (setup.requireKurs || baseCurrency.iso !== C.IDR) {
+                // The transaction exchange rate converts to the subsidiary's base currency. It can only stand in for
+                // the KMK rate when the base currency is IDR (a USD book would otherwise report Rupiah = USD).
+                fail('IDWHT_NO_KURS', `No Kurs Pajak (KMK rate) for ${currency.iso} on ${tpIso}. Enter it under IDL Kurs Pajak before saving.`
+                    + (baseCurrency.iso !== C.IDR ? ` A KMK rate is always required because the subsidiary's base currency is ${baseCurrency.iso}.` : ''));
             } else {
                 out = { kurs: calc.toNumber(rec.getValue({ fieldId: 'exchangerate' })), kursRef: '' };
                 if (!(out.kurs > 0)) {

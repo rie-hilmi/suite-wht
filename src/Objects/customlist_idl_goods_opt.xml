@@ -1,0 +1,17 @@
+<customlist scriptid="customlist_idl_goods_opt">
+  <customvalues>
+    <customvalue scriptid="val_idl_opt_goods">
+      <isinactive>F</isinactive>
+      <value>A - Goods (Barang)</value>
+    </customvalue>
+    <customvalue scriptid="val_idl_opt_services">
+      <isinactive>F</isinactive>
+      <value>B - Services (Jasa)</value>
+    </customvalue>
+  </customvalues>
+  <description>Indonesia Localization (IDL). Do not rename values: scripts resolve them by script ID.</description>
+  <isinactive>F</isinactive>
+  <ismatrixoption>F</ismatrixoption>
+  <isordered>T</isordered>
+  <name>IDL Goods / Services Option</name>
+</customlist>

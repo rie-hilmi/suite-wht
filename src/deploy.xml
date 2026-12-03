@@ -1,6 +1,7 @@
 <deploy>
     <files>
         <path>~/FileCabinet/SuiteScripts/id_wht/*</path>
+        <path>~/FileCabinet/SuiteScripts/id_vat/*</path>
     </files>
     <objects>
         <path>~/Objects/*</path>

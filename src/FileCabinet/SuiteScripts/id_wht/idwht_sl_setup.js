@@ -98,7 +98,7 @@ define(['N/ui/serverWidget', 'N/ui/message', 'N/search', 'N/record', 'N/log', '.
             const rows = [];
             const setups = config.getSetups();
             if (!setups.length) {
-                rows.push(row(false, 'Setup', '-', 'Create an IDWHT Setup record for each Indonesian subsidiary.'));
+                rows.push(row(false, 'Setup', '-', 'Create an IDL Setup record for each Indonesian subsidiary.'));
             }
             setups.forEach((s) => {
                 const label = `Subsidiary ${s.subsidiary}`;

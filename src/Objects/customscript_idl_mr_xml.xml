@@ -1,0 +1,45 @@
+<mapreducescript scriptid="customscript_idl_mr_xml">
+  <description>Generates Coretax e-Faktur / Dokumen Lain XML for IDL Coretax XML Requests.</description>
+  <isinactive>F</isinactive>
+  <name>IDL Coretax XML Generator (MR)</name>
+  <notifyadmins>F</notifyadmins>
+  <notifyowner>T</notifyowner>
+  <scriptfile>[/SuiteScripts/id_vat/idl_vat_mr_xml.js]</scriptfile>
+  <scriptcustomfields>
+    <scriptcustomfield scriptid="custscript_idl_mr_xml_queue">
+      <accesslevel>2</accesslevel>
+      <applyformatting>F</applyformatting>
+      <checkspelling>F</checkspelling>
+      <defaultchecked>F</defaultchecked>
+      <description>Internal ID of the IDL Coretax XML Request to process. Blank = the oldest pending request.</description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>INTEGER</fieldtype>
+      <isformula>F</isformula>
+      <ismandatory>F</ismandatory>
+      <label>Coretax XML Request</label>
+      <searchlevel>2</searchlevel>
+      <setting></setting>
+      <storevalue>T</storevalue>
+    </scriptcustomfield>
+  </scriptcustomfields>
+  <scriptdeployments>
+    <scriptdeployment scriptid="customdeploy_idl_mr_xml_1">
+      <isdeployed>T</isdeployed>
+      <loglevel>AUDIT</loglevel>
+      <status>NOTSCHEDULED</status>
+      <title>IDL Coretax XML Generator 1</title>
+    </scriptdeployment>
+    <scriptdeployment scriptid="customdeploy_idl_mr_xml_2">
+      <isdeployed>T</isdeployed>
+      <loglevel>AUDIT</loglevel>
+      <status>NOTSCHEDULED</status>
+      <title>IDL Coretax XML Generator 2</title>
+    </scriptdeployment>
+    <scriptdeployment scriptid="customdeploy_idl_mr_xml_3">
+      <isdeployed>T</isdeployed>
+      <loglevel>AUDIT</loglevel>
+      <status>NOTSCHEDULED</status>
+      <title>IDL Coretax XML Generator 3</title>
+    </scriptdeployment>
+  </scriptdeployments>
+</mapreducescript>

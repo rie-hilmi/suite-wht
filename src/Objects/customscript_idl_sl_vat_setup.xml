@@ -1,0 +1,19 @@
+<suitelet scriptid="customscript_idl_sl_vat_setup">
+  <description>Checks the VAT configuration and seeds the Coretax reference data: service types, Kode Transaksi 01-10, default XML searches.</description>
+  <isinactive>F</isinactive>
+  <name>IDL VAT Setup Check (SL)</name>
+  <notifyadmins>F</notifyadmins>
+  <notifyowner>T</notifyowner>
+  <scriptfile>[/SuiteScripts/id_vat/idl_vat_sl_setup.js]</scriptfile>
+  <scriptdeployments>
+    <scriptdeployment scriptid="customdeploy_idl_sl_vat_setup">
+      <allroles>F</allroles>
+      <audslctrole>ADMINISTRATOR</audslctrole>
+      <isdeployed>T</isdeployed>
+      <isonline>F</isonline>
+      <loglevel>AUDIT</loglevel>
+      <status>RELEASED</status>
+      <title>VAT (PPN) Setup Check</title>
+    </scriptdeployment>
+  </scriptdeployments>
+</suitelet>

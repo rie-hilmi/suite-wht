@@ -1,0 +1,17 @@
+<usereventscript scriptid="customscript_idl_ue_xml_queue">
+  <description>Defaults a new Coretax XML request and starts the XML generator for it.</description>
+  <isinactive>F</isinactive>
+  <name>IDL Coretax XML Request (UE)</name>
+  <notifyadmins>F</notifyadmins>
+  <notifyowner>T</notifyowner>
+  <scriptfile>[/SuiteScripts/id_vat/idl_vat_ue_queue.js]</scriptfile>
+  <scriptdeployments>
+    <scriptdeployment scriptid="customdeploy_idl_ue_xml_queue">
+      <allroles>T</allroles>
+      <isdeployed>T</isdeployed>
+      <loglevel>AUDIT</loglevel>
+      <recordtype>[scriptid=customrecord_idl_xml_queue]</recordtype>
+      <status>RELEASED</status>
+    </scriptdeployment>
+  </scriptdeployments>
+</usereventscript>

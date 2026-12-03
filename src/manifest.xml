@@ -1,5 +1,5 @@
 <manifest projecttype="ACCOUNTCUSTOMIZATION">
-  <projectname>Indonesia Withholding Tax (IDWHT)</projectname>
+  <projectname>Indonesia Localization (IDL): Withholding Tax and VAT</projectname>
   <frameworkversion>1.0</frameworkversion>
   <dependencies>
     <features>
@@ -10,6 +10,7 @@
       <feature required="true">PAYABLES</feature>
       <feature required="true">RECEIVABLES</feature>
       <feature required="true">EXPREPORTS</feature>
+      <feature required="true">CUSTOMGLLINES</feature>
       <feature required="false">MULTICURRENCY</feature>
     </features>
   </dependencies>

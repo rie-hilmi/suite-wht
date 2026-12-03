@@ -1,0 +1,21 @@
+<customlist scriptid="customlist_idl_dp_flag">
+  <customvalues>
+    <customvalue scriptid="val_idl_dp_normal">
+      <isinactive>F</isinactive>
+      <value>Normal</value>
+    </customvalue>
+    <customvalue scriptid="val_idl_dp_downpayment">
+      <isinactive>F</isinactive>
+      <value>Down Payment (Uang Muka)</value>
+    </customvalue>
+    <customvalue scriptid="val_idl_dp_settlement">
+      <isinactive>F</isinactive>
+      <value>Settlement (Pelunasan)</value>
+    </customvalue>
+  </customvalues>
+  <description>Indonesia Localization (IDL). Do not rename values: scripts resolve them by script ID.</description>
+  <isinactive>F</isinactive>
+  <ismatrixoption>F</ismatrixoption>
+  <isordered>T</isordered>
+  <name>IDL Down Payment Flag</name>
+</customlist>
