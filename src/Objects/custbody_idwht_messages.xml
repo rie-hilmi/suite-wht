@@ -1,0 +1,23 @@
+<transactionbodycustomfield scriptid="custbody_idwht_messages">
+  <applyformatting>F</applyformatting>
+  <defaultchecked>F</defaultchecked>
+  <description></description>
+  <displaytype>INLINE</displaytype>
+  <encryptatrest>F</encryptatrest>
+  <fieldtype>TEXTAREA</fieldtype>
+  <globalsearch>F</globalsearch>
+  <help></help>
+  <isformula>F</isformula>
+  <ismandatory>F</ismandatory>
+  <isparent>F</isparent>
+  <label>WHT Messages</label>
+  <storevalue>T</storevalue>
+  <bodycustomerpayment>F</bodycustomerpayment>
+  <bodyexpensereport>F</bodyexpensereport>
+  <bodyjournal>F</bodyjournal>
+  <bodypurchase>T</bodypurchase>
+  <bodysale>T</bodysale>
+  <bodyvendorpayment>F</bodyvendorpayment>
+  <showinlist>T</showinlist>
+  <subtab>[scriptid=custtab_idwht_txn]</subtab>
+</transactionbodycustomfield>

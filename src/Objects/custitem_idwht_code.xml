@@ -1,0 +1,29 @@
+<itemcustomfield scriptid="custitem_idwht_code">
+  <accesslevel>2</accesslevel>
+  <appliestogroup>F</appliestogroup>
+  <appliestoinventory>F</appliestoinventory>
+  <appliestoitemassembly>F</appliestoitemassembly>
+  <appliestokit>F</appliestokit>
+  <appliestononinventory>T</appliestononinventory>
+  <appliestoothercharge>T</appliestoothercharge>
+  <appliestopricelist>F</appliestopricelist>
+  <appliestoservice>T</appliestoservice>
+  <applyformatting>F</applyformatting>
+  <defaultchecked>F</defaultchecked>
+  <description>Indonesian withholding tax code defaulted onto transaction lines for this item.</description>
+  <displaytype>NORMAL</displaytype>
+  <encryptatrest>F</encryptatrest>
+  <fieldtype>SELECT</fieldtype>
+  <globalsearch>F</globalsearch>
+  <help>Indonesian withholding tax code defaulted onto transaction lines for this item.</help>
+  <isformula>F</isformula>
+  <ismandatory>F</ismandatory>
+  <isparent>F</isparent>
+  <label>Default WHT Code</label>
+  <onparentdelete>NO_ACTION</onparentdelete>
+  <selectrecordtype>[scriptid=customrecord_idwht_code]</selectrecordtype>
+  <storevalue>T</storevalue>
+  <itemsubtype>BOTH</itemsubtype>
+  <searchlevel>2</searchlevel>
+  <showinlist>F</showinlist>
+</itemcustomfield>

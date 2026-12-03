@@ -1,0 +1,22 @@
+<transactioncolumncustomfield scriptid="custcol_idwht_rate">
+  <applyformatting>F</applyformatting>
+  <defaultchecked>F</defaultchecked>
+  <description></description>
+  <displaytype>DISABLED</displaytype>
+  <encryptatrest>F</encryptatrest>
+  <fieldtype>PERCENT</fieldtype>
+  <globalsearch>F</globalsearch>
+  <help></help>
+  <isformula>F</isformula>
+  <ismandatory>F</ismandatory>
+  <isparent>F</isparent>
+  <label>WHT Rate</label>
+  <storevalue>T</storevalue>
+  <colexpense>T</colexpense>
+  <colexpensereport>F</colexpensereport>
+  <coljournal>F</coljournal>
+  <colpurchase>T</colpurchase>
+  <colsale>T</colsale>
+  <colprintflag>F</colprintflag>
+  <showinlist>F</showinlist>
+</transactioncolumncustomfield>

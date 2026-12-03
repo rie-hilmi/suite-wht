@@ -1,0 +1,29 @@
+<customlist scriptid="customlist_idwht_facility">
+  <customvalues>
+    <customvalue scriptid="val_idwht_fac_none">
+      <isinactive>F</isinactive>
+      <value>None</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_fac_skb">
+      <isinactive>F</isinactive>
+      <value>SKB - Exemption Letter</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_fac_pp55">
+      <isinactive>F</isinactive>
+      <value>PP 55/2022 - MSME Final 0.5%</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_fac_treaty">
+      <isinactive>F</isinactive>
+      <value>Tax Treaty (SKD / DGT Form)</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_fac_dtp">
+      <isinactive>F</isinactive>
+      <value>DTP - Borne by Government</value>
+    </customvalue>
+  </customvalues>
+  <description>Indonesia Withholding Tax (IDWHT). Do not rename values: scripts resolve them by script ID.</description>
+  <isinactive>F</isinactive>
+  <ismatrixoption>F</ismatrixoption>
+  <isordered>T</isordered>
+  <name>IDWHT Tax Facility</name>
+</customlist>

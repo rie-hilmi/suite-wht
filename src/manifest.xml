@@ -1,0 +1,15 @@
+<manifest projecttype="ACCOUNTCUSTOMIZATION">
+  <projectname>Indonesia Withholding Tax (IDWHT)</projectname>
+  <frameworkversion>1.0</frameworkversion>
+  <dependencies>
+    <features>
+      <feature required="true">SERVERSIDESCRIPTING</feature>
+      <feature required="true">CUSTOMCODE</feature>
+      <feature required="true">CUSTOMRECORDS</feature>
+      <feature required="true">SUBSIDIARIES</feature>
+      <feature required="true">PAYABLES</feature>
+      <feature required="true">RECEIVABLES</feature>
+      <feature required="false">MULTICURRENCY</feature>
+    </features>
+  </dependencies>
+</manifest>

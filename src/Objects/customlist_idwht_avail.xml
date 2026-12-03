@@ -1,0 +1,21 @@
+<customlist scriptid="customlist_idwht_avail">
+  <customvalues>
+    <customvalue scriptid="val_idwht_avail_purchase">
+      <isinactive>F</isinactive>
+      <value>Purchases</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_avail_sale">
+      <isinactive>F</isinactive>
+      <value>Sales</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_avail_both">
+      <isinactive>F</isinactive>
+      <value>Purchases and Sales</value>
+    </customvalue>
+  </customvalues>
+  <description>Indonesia Withholding Tax (IDWHT). Do not rename values: scripts resolve them by script ID.</description>
+  <isinactive>F</isinactive>
+  <ismatrixoption>F</ismatrixoption>
+  <isordered>T</isordered>
+  <name>IDWHT Code Availability</name>
+</customlist>

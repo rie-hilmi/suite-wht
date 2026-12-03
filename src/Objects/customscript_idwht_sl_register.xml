@@ -1,0 +1,19 @@
+<suitelet scriptid="customscript_idwht_sl_register">
+  <description>Lists the WHT register per tax period, validates it, exports Coretax XML / CSV and records bukti potong numbers.</description>
+  <isinactive>F</isinactive>
+  <name>IDWHT Withholding Register (SL)</name>
+  <notifyadmins>F</notifyadmins>
+  <notifyowner>T</notifyowner>
+  <scriptfile>[/SuiteScripts/id_wht/idwht_sl_register.js]</scriptfile>
+  <scriptdeployments>
+    <scriptdeployment scriptid="customdeploy_idwht_sl_register">
+      <allroles>F</allroles>
+      <audslctrole>ADMINISTRATOR</audslctrole>
+      <isdeployed>T</isdeployed>
+      <isonline>F</isonline>
+      <loglevel>AUDIT</loglevel>
+      <status>RELEASED</status>
+      <title>Withholding Tax Register (PPh)</title>
+    </scriptdeployment>
+  </scriptdeployments>
+</suitelet>

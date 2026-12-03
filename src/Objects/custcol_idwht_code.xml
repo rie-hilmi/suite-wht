@@ -1,0 +1,24 @@
+<transactioncolumncustomfield scriptid="custcol_idwht_code">
+  <applyformatting>F</applyformatting>
+  <defaultchecked>F</defaultchecked>
+  <description></description>
+  <displaytype>NORMAL</displaytype>
+  <encryptatrest>F</encryptatrest>
+  <fieldtype>SELECT</fieldtype>
+  <globalsearch>F</globalsearch>
+  <help></help>
+  <isformula>F</isformula>
+  <ismandatory>F</ismandatory>
+  <isparent>F</isparent>
+  <label>WHT Code</label>
+  <onparentdelete>NO_ACTION</onparentdelete>
+  <selectrecordtype>[scriptid=customrecord_idwht_code]</selectrecordtype>
+  <storevalue>T</storevalue>
+  <colexpense>T</colexpense>
+  <colexpensereport>F</colexpensereport>
+  <coljournal>F</coljournal>
+  <colpurchase>T</colpurchase>
+  <colsale>T</colsale>
+  <colprintflag>F</colprintflag>
+  <showinlist>F</showinlist>
+</transactioncolumncustomfield>

@@ -1,0 +1,146 @@
+/**
+ * idwht_cs_transaction.js
+ * Indonesia Withholding Tax - transaction client script.
+ *  - Defaults the header WHT code / gross-up from the counterparty.
+ *  - Defaults line WHT codes from item / expense account / header / counterparty.
+ *  - Shows a live estimate of the line WHT (flat-rate codes). The user event recalculates authoritatively on save
+ *    (progressive PPh 21, surcharges, certificates, Kurs Pajak and Rupiah rounding).
+ *
+ * @NApiVersion 2.1
+ * @NScriptType ClientScript
+ * @NModuleScope SameAccount
+ */
+define(['N/search', './lib/idwht_constants', './lib/idwht_calc'], (search, C, calc) => {
+
+    const WHT_SUBLISTS = ['item', 'expense'];
+    const PREVIEW_FIELDS = ['amount', 'rate', 'quantity', C.COL.APPLY, C.COL.CODE];
+    const cache = {};
+
+    const bool = (v) => v === true || v === 'T';
+    const firstValue = (v) => (Array.isArray(v) ? (v[0] ? v[0].value : '') : (v || ''));
+
+    const lookup = (type, id, columns) => {
+        const key = `${type}:${id}`;
+        if (!id) { return null; }
+        if (cache[key] === undefined) {
+            try {
+                cache[key] = search.lookupFields({ type, id, columns });
+            } catch (e) {
+                console.log('IDWHT lookup failed', key, e.message); // eslint-disable-line no-console
+                cache[key] = null;
+            }
+        }
+        return cache[key];
+    };
+
+    const getCode = (id) => {
+        const v = lookup(C.RECORD.CODE, id, [C.CODE.RATE, C.CODE.DPP, C.CODE.METHOD]);
+        if (!v) { return null; }
+        const dpp = v[C.CODE.DPP];
+        return {
+            rate: calc.toNumber(v[C.CODE.RATE]),
+            dpp: dpp === '' || dpp === null || dpp === undefined ? 100 : calc.toNumber(dpp),
+            progressive: /progressive/i.test(Array.isArray(v[C.CODE.METHOD]) && v[C.CODE.METHOD][0] ? v[C.CODE.METHOD][0].text : '')
+        };
+    };
+
+    const entityDefaults = (entityId) => {
+        const v = lookup(search.Type.ENTITY, entityId, [C.ENTITY.CODE, C.ENTITY.GROSSUP]);
+        return v ? { code: firstValue(v[C.ENTITY.CODE]), grossUp: bool(v[C.ENTITY.GROSSUP]) } : { code: '', grossUp: false };
+    };
+
+    const hasField = (rec, fieldId) => !!rec.getField({ fieldId });
+
+    const applyEntityDefaults = (rec) => {
+        if (!hasField(rec, C.BODY.APPLY)) { return; }
+        const d = entityDefaults(rec.getValue({ fieldId: 'entity' }));
+        if (d.code) {
+            rec.setValue({ fieldId: C.BODY.CODE, value: d.code });
+            rec.setValue({ fieldId: C.BODY.APPLY, value: true });
+        }
+        if (hasField(rec, C.BODY.GROSSUP)) {
+            rec.setValue({ fieldId: C.BODY.GROSSUP, value: d.grossUp });
+        }
+    };
+
+    const lineDefaultCode = (rec, sublistId) => {
+        if (sublistId === 'item') {
+            const v = lookup(search.Type.ITEM, rec.getCurrentSublistValue({ sublistId, fieldId: 'item' }), [C.ITEM.CODE]);
+            if (v && firstValue(v[C.ITEM.CODE])) { return firstValue(v[C.ITEM.CODE]); }
+        } else {
+            const v = lookup(search.Type.ACCOUNT, rec.getCurrentSublistValue({ sublistId, fieldId: 'account' }), [C.ACCOUNT.CODE]);
+            if (v && firstValue(v[C.ACCOUNT.CODE])) { return firstValue(v[C.ACCOUNT.CODE]); }
+        }
+        return rec.getValue({ fieldId: C.BODY.CODE }) || entityDefaults(rec.getValue({ fieldId: 'entity' })).code;
+    };
+
+    const setLine = (rec, sublistId, fieldId, value) => {
+        rec.setCurrentSublistValue({ sublistId, fieldId, value, ignoreFieldChange: true });
+    };
+
+    const previewLine = (rec, sublistId) => {
+        if (bool(rec.getCurrentSublistValue({ sublistId, fieldId: C.COL.IS_WHT_LINE }))) { return; }
+        const apply = bool(rec.getCurrentSublistValue({ sublistId, fieldId: C.COL.APPLY }));
+        const codeId = rec.getCurrentSublistValue({ sublistId, fieldId: C.COL.CODE });
+        const code = apply && codeId ? getCode(codeId) : null;
+        if (!code || code.progressive) {
+            // Progressive PPh 21 depends on the aggregated base: calculated on save.
+            [C.COL.BASE, C.COL.RATE, C.COL.AMOUNT].forEach((f) => setLine(rec, sublistId, f, ''));
+            return;
+        }
+        const amount = calc.toNumber(rec.getCurrentSublistValue({ sublistId, fieldId: 'amount' }));
+        setLine(rec, sublistId, C.COL.BASE, amount);
+        setLine(rec, sublistId, C.COL.RATE, code.rate);
+        setLine(rec, sublistId, C.COL.AMOUNT, calc.round(amount * code.dpp / 100 * code.rate / 100, 2));
+    };
+
+    const pageInit = (context) => {
+        const rec = context.currentRecord;
+        if (context.mode === 'create' && rec.getValue({ fieldId: 'entity' }) && hasField(rec, C.BODY.CODE) && !rec.getValue({ fieldId: C.BODY.CODE })) {
+            applyEntityDefaults(rec);
+        }
+    };
+
+    const postSourcing = (context) => {
+        const rec = context.currentRecord;
+        const { sublistId, fieldId } = context;
+        if (!sublistId && fieldId === 'entity') {
+            applyEntityDefaults(rec);
+            return;
+        }
+        if (WHT_SUBLISTS.indexOf(sublistId) < 0) { return; }
+        if ((sublistId === 'item' && fieldId === 'item') || (sublistId === 'expense' && fieldId === 'account')) {
+            if (!bool(rec.getValue({ fieldId: C.BODY.APPLY })) || rec.getCurrentSublistValue({ sublistId, fieldId: C.COL.CODE })) { return; }
+            const code = lineDefaultCode(rec, sublistId);
+            if (code) {
+                setLine(rec, sublistId, C.COL.CODE, code);
+                setLine(rec, sublistId, C.COL.APPLY, true);
+                previewLine(rec, sublistId);
+            }
+        }
+    };
+
+    const fieldChanged = (context) => {
+        const { sublistId, fieldId } = context;
+        if (WHT_SUBLISTS.indexOf(sublistId) >= 0 && PREVIEW_FIELDS.indexOf(fieldId) >= 0) {
+            if (fieldId === C.COL.CODE && context.currentRecord.getCurrentSublistValue({ sublistId, fieldId })) {
+                setLine(context.currentRecord, sublistId, C.COL.APPLY, true);
+            }
+            previewLine(context.currentRecord, sublistId);
+        }
+    };
+
+    const validateLine = (context) => {
+        const { sublistId } = context;
+        if (WHT_SUBLISTS.indexOf(sublistId) < 0) { return true; }
+        const rec = context.currentRecord;
+        if (bool(rec.getCurrentSublistValue({ sublistId, fieldId: C.COL.IS_WHT_LINE }))) { return true; }
+        if (bool(rec.getCurrentSublistValue({ sublistId, fieldId: C.COL.APPLY })) && !rec.getCurrentSublistValue({ sublistId, fieldId: C.COL.CODE })) {
+            alert('Select a WHT Code for this line, or clear Apply WHT.'); // eslint-disable-line no-alert
+            return false;
+        }
+        return true;
+    };
+
+    return { pageInit, postSourcing, fieldChanged, validateLine };
+});

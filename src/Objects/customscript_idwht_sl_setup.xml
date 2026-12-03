@@ -1,0 +1,19 @@
+<suitelet scriptid="customscript_idwht_sl_setup">
+  <description>Checks configuration completeness and seeds the Indonesian default tax types and codes.</description>
+  <isinactive>F</isinactive>
+  <name>IDWHT Setup Check (SL)</name>
+  <notifyadmins>F</notifyadmins>
+  <notifyowner>T</notifyowner>
+  <scriptfile>[/SuiteScripts/id_wht/idwht_sl_setup.js]</scriptfile>
+  <scriptdeployments>
+    <scriptdeployment scriptid="customdeploy_idwht_sl_setup">
+      <allroles>F</allroles>
+      <audslctrole>ADMINISTRATOR</audslctrole>
+      <isdeployed>T</isdeployed>
+      <isonline>F</isonline>
+      <loglevel>AUDIT</loglevel>
+      <status>RELEASED</status>
+      <title>Withholding Tax Setup Check (PPh)</title>
+    </scriptdeployment>
+  </scriptdeployments>
+</suitelet>

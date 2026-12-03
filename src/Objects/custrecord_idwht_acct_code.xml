@@ -1,0 +1,21 @@
+<othercustomfield scriptid="custrecord_idwht_acct_code">
+  <accesslevel>2</accesslevel>
+  <applyformatting>F</applyformatting>
+  <defaultchecked>F</defaultchecked>
+  <description>Indonesian withholding tax code defaulted onto expense lines using this account.</description>
+  <displaytype>NORMAL</displaytype>
+  <encryptatrest>F</encryptatrest>
+  <fieldtype>SELECT</fieldtype>
+  <globalsearch>F</globalsearch>
+  <help>Indonesian withholding tax code defaulted onto expense lines using this account.</help>
+  <isformula>F</isformula>
+  <ismandatory>F</ismandatory>
+  <isparent>F</isparent>
+  <label>Default WHT Code</label>
+  <onparentdelete>NO_ACTION</onparentdelete>
+  <selectrecordtype>[scriptid=customrecord_idwht_code]</selectrecordtype>
+  <storevalue>T</storevalue>
+  <rectype>-112</rectype>
+  <searchlevel>2</searchlevel>
+  <showinlist>F</showinlist>
+</othercustomfield>

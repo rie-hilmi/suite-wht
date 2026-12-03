@@ -1,0 +1,29 @@
+<customlist scriptid="customlist_idwht_doctype">
+  <customvalues>
+    <customvalue scriptid="val_idwht_doc_invoice">
+      <isinactive>F</isinactive>
+      <value>Commercial Invoice</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_doc_faktur">
+      <isinactive>F</isinactive>
+      <value>Tax Invoice (Faktur Pajak)</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_doc_contract">
+      <isinactive>F</isinactive>
+      <value>Contract / Agreement</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_doc_payment">
+      <isinactive>F</isinactive>
+      <value>Proof of Payment</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_doc_other">
+      <isinactive>F</isinactive>
+      <value>Other</value>
+    </customvalue>
+  </customvalues>
+  <description>Indonesia Withholding Tax (IDWHT). Do not rename values: scripts resolve them by script ID.</description>
+  <isinactive>F</isinactive>
+  <ismatrixoption>F</ismatrixoption>
+  <isordered>T</isordered>
+  <name>IDWHT Reference Document Type</name>
+</customlist>

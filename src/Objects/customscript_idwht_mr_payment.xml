@@ -1,0 +1,16 @@
+<mapreducescript scriptid="customscript_idwht_mr_payment">
+  <description>Completes payment-basis WHT processing for customer payments that exceeded user event governance.</description>
+  <isinactive>F</isinactive>
+  <name>IDWHT Pending Payment Processor (MR)</name>
+  <notifyadmins>F</notifyadmins>
+  <notifyowner>T</notifyowner>
+  <scriptfile>[/SuiteScripts/id_wht/idwht_mr_payment.js]</scriptfile>
+  <scriptdeployments>
+    <scriptdeployment scriptid="customdeploy_idwht_mr_payment">
+      <isdeployed>T</isdeployed>
+      <loglevel>AUDIT</loglevel>
+      <status>NOTSCHEDULED</status>
+      <title>IDWHT Pending Payment Processor</title>
+    </scriptdeployment>
+  </scriptdeployments>
+</mapreducescript>

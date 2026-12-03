@@ -1,0 +1,22 @@
+<transactioncolumncustomfield scriptid="custcol_idwht_apply">
+  <applyformatting>F</applyformatting>
+  <defaultchecked>F</defaultchecked>
+  <description></description>
+  <displaytype>NORMAL</displaytype>
+  <encryptatrest>F</encryptatrest>
+  <fieldtype>CHECKBOX</fieldtype>
+  <globalsearch>F</globalsearch>
+  <help></help>
+  <isformula>F</isformula>
+  <ismandatory>F</ismandatory>
+  <isparent>F</isparent>
+  <label>Apply WHT</label>
+  <storevalue>T</storevalue>
+  <colexpense>T</colexpense>
+  <colexpensereport>F</colexpensereport>
+  <coljournal>F</coljournal>
+  <colpurchase>T</colpurchase>
+  <colsale>T</colsale>
+  <colprintflag>F</colprintflag>
+  <showinlist>F</showinlist>
+</transactioncolumncustomfield>

@@ -1,0 +1,17 @@
+<customlist scriptid="customlist_idwht_method">
+  <customvalues>
+    <customvalue scriptid="val_idwht_flat">
+      <isinactive>F</isinactive>
+      <value>Flat Rate</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_progressive">
+      <isinactive>F</isinactive>
+      <value>Progressive (Article 17)</value>
+    </customvalue>
+  </customvalues>
+  <description>Indonesia Withholding Tax (IDWHT). Do not rename values: scripts resolve them by script ID.</description>
+  <isinactive>F</isinactive>
+  <ismatrixoption>F</ismatrixoption>
+  <isordered>T</isordered>
+  <name>IDWHT Calculation Method</name>
+</customlist>

@@ -1,0 +1,21 @@
+<customlist scriptid="customlist_idwht_form">
+  <customvalues>
+    <customvalue scriptid="val_idwht_bppu">
+      <isinactive>F</isinactive>
+      <value>BPPU - Unified (PPh 4(2), 15, 22, 23)</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_bpnr">
+      <isinactive>F</isinactive>
+      <value>BPNR - Non-Resident (PPh 26)</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_bp21">
+      <isinactive>F</isinactive>
+      <value>BP21 - PPh 21 Non-Employee</value>
+    </customvalue>
+  </customvalues>
+  <description>Indonesia Withholding Tax (IDWHT). Do not rename values: scripts resolve them by script ID.</description>
+  <isinactive>F</isinactive>
+  <ismatrixoption>F</ismatrixoption>
+  <isordered>T</isordered>
+  <name>IDWHT Withholding Slip Form</name>
+</customlist>

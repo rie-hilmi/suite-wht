@@ -1,0 +1,15 @@
+{
+  "name": "suite-wht",
+  "version": "1.0.0",
+  "description": "Indonesian Withholding Tax (PPh Potong/Pungut) for NetSuite - SDF Account Customization Project, SuiteScript 2.1",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "validate:xml": "python3 tools/check_objects.py",
+    "validate": "suitecloud project:validate",
+    "deploy": "suitecloud project:deploy"
+  },
+  "devDependencies": {
+    "@oracle/suitecloud-cli": "^2.0.0"
+  }
+}

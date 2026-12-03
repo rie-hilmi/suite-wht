@@ -1,0 +1,33 @@
+<customlist scriptid="customlist_idwht_status">
+  <customvalues>
+    <customvalue scriptid="val_idwht_st_draft">
+      <isinactive>F</isinactive>
+      <value>Draft - Needs Attention</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_st_ready">
+      <isinactive>F</isinactive>
+      <value>Ready to Report</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_st_reported">
+      <isinactive>F</isinactive>
+      <value>Reported (Bukti Potong Issued)</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_st_awaiting">
+      <isinactive>F</isinactive>
+      <value>Awaiting Bukti Potong from Customer</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_st_received">
+      <isinactive>F</isinactive>
+      <value>Bukti Potong Received</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_st_cancelled">
+      <isinactive>F</isinactive>
+      <value>Cancelled</value>
+    </customvalue>
+  </customvalues>
+  <description>Indonesia Withholding Tax (IDWHT). Do not rename values: scripts resolve them by script ID.</description>
+  <isinactive>F</isinactive>
+  <ismatrixoption>F</ismatrixoption>
+  <isordered>T</isordered>
+  <name>IDWHT Register Status</name>
+</customlist>

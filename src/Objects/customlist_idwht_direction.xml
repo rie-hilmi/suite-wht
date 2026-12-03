@@ -1,0 +1,21 @@
+<customlist scriptid="customlist_idwht_direction">
+  <customvalues>
+    <customvalue scriptid="val_idwht_dir_purchase">
+      <isinactive>F</isinactive>
+      <value>Withheld by Us (Purchases)</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_dir_sales_wh">
+      <isinactive>F</isinactive>
+      <value>Withheld by Customer (Sales)</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_dir_sales_col">
+      <isinactive>F</isinactive>
+      <value>Collected by Us (PPh 22 on Sales)</value>
+    </customvalue>
+  </customvalues>
+  <description>Indonesia Withholding Tax (IDWHT). Do not rename values: scripts resolve them by script ID.</description>
+  <isinactive>F</isinactive>
+  <ismatrixoption>F</ismatrixoption>
+  <isordered>T</isordered>
+  <name>IDWHT Direction</name>
+</customlist>

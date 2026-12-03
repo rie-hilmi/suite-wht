@@ -1,0 +1,24 @@
+<usereventscript scriptid="customscript_idwht_ue_entity">
+  <description>Validates and normalises NPWP / NIK / NITKU on vendors and customers.</description>
+  <isinactive>F</isinactive>
+  <name>IDWHT Entity Tax ID Validation (UE)</name>
+  <notifyadmins>F</notifyadmins>
+  <notifyowner>T</notifyowner>
+  <scriptfile>[/SuiteScripts/id_wht/idwht_ue_entity.js]</scriptfile>
+  <scriptdeployments>
+    <scriptdeployment scriptid="customdeploy_idwht_ue_vendor">
+      <isdeployed>T</isdeployed>
+      <loglevel>AUDIT</loglevel>
+      <recordtype>VENDOR</recordtype>
+      <status>RELEASED</status>
+      <allroles>T</allroles>
+    </scriptdeployment>
+    <scriptdeployment scriptid="customdeploy_idwht_ue_customer">
+      <isdeployed>T</isdeployed>
+      <loglevel>AUDIT</loglevel>
+      <recordtype>CUSTOMER</recordtype>
+      <status>RELEASED</status>
+      <allroles>T</allroles>
+    </scriptdeployment>
+  </scriptdeployments>
+</usereventscript>

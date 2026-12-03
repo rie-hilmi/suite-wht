@@ -1,0 +1,25 @@
+<entitycustomfield scriptid="custentity_idwht_tin">
+  <accesslevel>2</accesslevel>
+  <appliestocontact>F</appliestocontact>
+  <appliestocustomer>T</appliestocustomer>
+  <appliestoemployee>F</appliestoemployee>
+  <appliestopartner>F</appliestopartner>
+  <appliestovendor>T</appliestovendor>
+  <applyformatting>F</applyformatting>
+  <defaultchecked>F</defaultchecked>
+  <description>16-digit NPWP or NIK for residents (legacy 15-digit NPWP is converted automatically); TIN of the country of residence for non-residents.</description>
+  <displaytype>NORMAL</displaytype>
+  <encryptatrest>F</encryptatrest>
+  <fieldtype>TEXT</fieldtype>
+  <globalsearch>F</globalsearch>
+  <help>16-digit NPWP or NIK for residents (legacy 15-digit NPWP is converted automatically); TIN of the country of residence for non-residents.</help>
+  <isformula>F</isformula>
+  <ismandatory>F</ismandatory>
+  <isparent>F</isparent>
+  <label>NPWP / NIK / Foreign TIN</label>
+  <maxlength>50</maxlength>
+  <storevalue>T</storevalue>
+  <searchlevel>2</searchlevel>
+  <showinlist>F</showinlist>
+  <subtab>[scriptid=custtab_idwht_ent]</subtab>
+</entitycustomfield>
