@@ -13,21 +13,47 @@
  */
 define([], () => {
 
-    /** Coretax code lists (adjust here if DJP changes them). */
+    /**
+     * Coretax facility codes (TaxCertificate) and the forms that accept them.
+     * An SKB depends on the tax: PPh 22 / PPh 23 by article, PPh 4(2) by the tax object (interest on deposits and
+     * savings, transfer of land / building rights). Other SKB cases have no Coretax code and are reported as errors.
+     */
     const FACILITY_CODE = Object.freeze({
         NONE: 'N/A',
-        SKB: 'SKB',
-        PP55: 'PP55',
-        TREATY: 'SKD',
-        DTP: 'DTP'
+        PP55: 'PP23', // Coretax keeps the code PP23 for the MSME final-tax certificate (PP 23/2018, now PP 55/2022)
+        TREATY: 'COD', // Surat Keterangan Domisili (SKD / DGT form)
+        DTP: 'DTP',
+        ETC: 'ETC'
     });
+    const SKB_BY_ARTICLE = Object.freeze({ PPH22: 'TaxExAr22', PPH23: 'TaxExAr23' });
+    const SKB_BY_KOP_PREFIX = Object.freeze({ '28-401': 'TaxExIntDep', '28-405': 'TaxExIntPhtb' });
+    const FACILITY_FORMS = Object.freeze({ NONE: null, DTP: null, ETC: null, SKB: ['BPPU'], PP55: ['BPPU'], TREATY: ['BPNR'] });
 
+    /** Coretax TaxCertificate code of a register row ('' when Coretax has no code for it). */
+    const facilityCode = (r) => {
+        const f = r.facility || 'NONE';
+        if (f !== 'SKB') { return FACILITY_CODE[f] || FACILITY_CODE.NONE; }
+        if (SKB_BY_ARTICLE[r.article]) { return SKB_BY_ARTICLE[r.article]; }
+        const prefix = Object.keys(SKB_BY_KOP_PREFIX).find((p) => String(r.kop || '').indexOf(p) === 0);
+        return prefix ? SKB_BY_KOP_PREFIX[prefix] : '';
+    };
+
+    /** Coretax reference document codes. */
     const DOCUMENT_CODE = Object.freeze({
         INVOICE: 'CommercialInvoice',
         TAX_INVOICE: 'TaxInvoice',
         CONTRACT: 'Contract',
         PAYMENT_PROOF: 'PaymentProof',
-        OTHER: 'Others'
+        OTHER: 'Other',
+        ANNOUNCEMENT: 'Announcement',
+        CURRENT_ACCOUNT: 'CurrentAccount',
+        DECREE: 'Decree',
+        DEED_OF_ENGAGEMENT: 'DeedOfEngagement',
+        DEED_OF_GENERAL: 'DeedOfGeneral',
+        OTHER_FACILITY_DOC: 'OtherFacilityDoc',
+        STATEMENT_LETTER: 'StatementLetter',
+        TAX_REGULATION_DOC: 'TaxRegulationDoc',
+        TRADE_CONFIRMATION: 'TradeConfirmation'
     });
 
     const val = (v) => (v === null || v === undefined ? '' : v);
@@ -43,7 +69,7 @@ define([], () => {
                 ['TaxPeriodYear', (r) => r.year],
                 ['CounterpartTin', (r) => r.tin],
                 ['IDPlaceOfBusinessActivityOfIncomeRecipient', (r) => r.nitku],
-                ['TaxCertificate', (r) => FACILITY_CODE[r.facility] || FACILITY_CODE.NONE],
+                ['TaxCertificate', (r) => facilityCode(r)],
                 ['TaxObjectCode', (r) => r.kop],
                 ['TaxBase', (r) => r.dppIdr],
                 ['Rate', (r) => r.rate],
@@ -66,7 +92,7 @@ define([], () => {
                 ['CounterpartTin', (r) => r.tin],
                 ['CounterpartName', (r) => r.entityName],
                 ['CounterpartCountry', (r) => r.country],
-                ['TaxCertificate', (r) => FACILITY_CODE[r.facility] || FACILITY_CODE.NONE],
+                ['TaxCertificate', (r) => facilityCode(r)],
                 ['TaxCertificateNumber', (r) => r.certNumber],
                 ['TaxObjectCode', (r) => r.kop],
                 ['TaxBase', (r) => r.dppIdr],
@@ -88,7 +114,7 @@ define([], () => {
                 ['CounterpartOpt', () => 'Resident'],
                 ['CounterpartTin', (r) => r.tin],
                 ['IDPlaceOfBusinessActivityOfIncomeRecipient', (r) => r.nitku],
-                ['TaxCertificate', (r) => FACILITY_CODE[r.facility] || FACILITY_CODE.NONE],
+                ['TaxCertificate', (r) => facilityCode(r)],
                 ['TaxObjectCode', (r) => r.kop],
                 ['Gross', (r) => r.baseIdr],
                 ['Deemed', (r) => r.dppPercent],
@@ -137,6 +163,12 @@ define([], () => {
             }
             if (r.form === 'BPNR' && !r.country) { issues.push({ rowId: r.id, message: `${r.tranId}: country is required for non-residents.` }); }
             if (r.facility !== 'NONE' && !r.certNumber) { issues.push({ rowId: r.id, message: `${r.tranId}: facility certificate number is missing.` }); }
+            const allowed = FACILITY_FORMS[r.facility || 'NONE'];
+            if (allowed && allowed.indexOf(r.form) < 0) {
+                issues.push({ rowId: r.id, message: `${r.tranId}: facility ${r.facility} cannot be reported on ${r.form}.` });
+            } else if (r.facility === 'SKB' && !facilityCode(r)) {
+                issues.push({ rowId: r.id, message: `${r.tranId}: Coretax has no SKB code for ${r.typeName || 'this tax'} (KOP ${r.kop}); only PPh 22, PPh 23, deposit interest and land/building transfers.` });
+            }
             if (!r.docNumber || !r.docDate) { issues.push({ rowId: r.id, message: `${r.tranId}: reference document number/date is missing.` }); }
         });
         return issues;

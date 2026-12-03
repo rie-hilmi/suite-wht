@@ -18,7 +18,43 @@
     </customvalue>
     <customvalue scriptid="val_idwht_doc_other">
       <isinactive>F</isinactive>
-      <value>Other</value>
+      <value>Other (Lainnya)</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_doc_announce">
+      <isinactive>F</isinactive>
+      <value>Announcement (Pengumuman)</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_doc_curracct">
+      <isinactive>F</isinactive>
+      <value>Current Account (Jasa Giro)</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_doc_decree">
+      <isinactive>F</isinactive>
+      <value>Decree</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_doc_deedeng">
+      <isinactive>F</isinactive>
+      <value>Deed of Engagement (Akta Perjanjian)</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_doc_deedgen">
+      <isinactive>F</isinactive>
+      <value>Deed of General Meeting (Akta RUPS)</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_doc_othfac">
+      <isinactive>F</isinactive>
+      <value>Other Facility Document (Dokumen Fasilitas Lainnya)</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_doc_statement">
+      <isinactive>F</isinactive>
+      <value>Statement Letter (Surat Pernyataan)</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_doc_taxreg">
+      <isinactive>F</isinactive>
+      <value>Tax Regulation Document (Dokumen Perpajakan)</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_doc_tradeconf">
+      <isinactive>F</isinactive>
+      <value>Trade Confirmation</value>
     </customvalue>
   </customvalues>
   <description>Indonesia Localization (IDL). Do not rename values: scripts resolve them by script ID.</description>

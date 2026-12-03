@@ -79,6 +79,7 @@ define(['N/ui/serverWidget', 'N/ui/message', 'N/search', 'N/record', 'N/file', '
             entityName: str(r.getText(R.ENTITY)),
             direction: lists.keyOf(C.LIST.DIRECTION, r.getValue(R.DIRECTION), C.VAL.DIRECTION),
             typeName: str(r.getText(R.TYPE)),
+            article: (config.getType(r.getValue(R.TYPE)) || {}).article || '',
             codeName: str(r.getText(R.CODE)),
             kop: str(r.getValue(R.KOP)),
             kap: str(r.getValue(R.KAP)),

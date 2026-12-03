@@ -47,11 +47,14 @@ define([], () => {
         AVAILABILITY: { PURCHASE: 'val_idwht_avail_purchase', SALE: 'val_idwht_avail_sale', BOTH: 'val_idwht_avail_both' },
         TAXPOINT: { ACCRUAL: 'val_idwht_tp_accrual', PAYMENT: 'val_idwht_tp_payment' },
         ROUNDING: { NONE: 'val_idl_round_none', UP: 'val_idl_round_up', DOWN: 'val_idl_round_down', HALF_UP: 'val_idl_round_halfup' },
-        FACILITY: { NONE: 'val_idwht_fac_none', SKB: 'val_idwht_fac_skb', PP55: 'val_idwht_fac_pp55', TREATY: 'val_idwht_fac_treaty', DTP: 'val_idwht_fac_dtp' },
+        FACILITY: { NONE: 'val_idwht_fac_none', SKB: 'val_idwht_fac_skb', PP55: 'val_idwht_fac_pp55', TREATY: 'val_idwht_fac_treaty', DTP: 'val_idwht_fac_dtp', ETC: 'val_idwht_fac_etc' },
         IDTYPE: { NPWP: 'val_idl_id_npwp', NIK: 'val_idl_id_nik', FOREIGN: 'val_idl_id_foreign', PASSPORT: 'val_idl_id_passport', OTHER: 'val_idl_id_other' },
         DIRECTION: { PURCHASE: 'val_idwht_dir_purchase', SALES_WITHHELD: 'val_idwht_dir_sales_wh', SALES_COLLECTED: 'val_idwht_dir_sales_col' },
         STATUS: { DRAFT: 'val_idwht_st_draft', READY: 'val_idwht_st_ready', REPORTED: 'val_idwht_st_reported', AWAITING_BP: 'val_idwht_st_awaiting', BP_RECEIVED: 'val_idwht_st_received', CANCELLED: 'val_idwht_st_cancelled' },
-        DOCTYPE: { INVOICE: 'val_idwht_doc_invoice', TAX_INVOICE: 'val_idwht_doc_faktur', CONTRACT: 'val_idwht_doc_contract', PAYMENT_PROOF: 'val_idwht_doc_payment', OTHER: 'val_idwht_doc_other' },
+        DOCTYPE: { INVOICE: 'val_idwht_doc_invoice', TAX_INVOICE: 'val_idwht_doc_faktur', CONTRACT: 'val_idwht_doc_contract', PAYMENT_PROOF: 'val_idwht_doc_payment', OTHER: 'val_idwht_doc_other',
+            ANNOUNCEMENT: 'val_idwht_doc_announce', CURRENT_ACCOUNT: 'val_idwht_doc_curracct', DECREE: 'val_idwht_doc_decree',
+            DEED_OF_ENGAGEMENT: 'val_idwht_doc_deedeng', DEED_OF_GENERAL: 'val_idwht_doc_deedgen', OTHER_FACILITY_DOC: 'val_idwht_doc_othfac',
+            STATEMENT_LETTER: 'val_idwht_doc_statement', TAX_REGULATION_DOC: 'val_idwht_doc_taxreg', TRADE_CONFIRMATION: 'val_idwht_doc_tradeconf' },
         VAT_CATEGORY: {
             STANDARD: 'val_idl_vc_standard', LUXURY: 'val_idl_vc_luxury', SPECIFIC: 'val_idl_vc_specific',
             NOT_COLLECTED: 'val_idl_vc_notcollected', EXEMPT: 'val_idl_vc_exempt', ZERO: 'val_idl_vc_zero', OUT_OF_SCOPE: 'val_idl_vc_outofscope'

@@ -25,7 +25,8 @@ define([], () => {
     const DEFAULT_ROUNDING = ROUNDING.UP;
     const DEFAULT_PRECISION = 1;
     const METHOD = Object.freeze({ FLAT: 'FLAT', PROGRESSIVE: 'PROGRESSIVE' });
-    const FACILITY = Object.freeze({ NONE: 'NONE', SKB: 'SKB', PP55: 'PP55', TREATY: 'TREATY', DTP: 'DTP' });
+    /** ETC (other facility) is calculated like NONE and reported with its certificate number. */
+    const FACILITY = Object.freeze({ NONE: 'NONE', SKB: 'SKB', PP55: 'PP55', TREATY: 'TREATY', DTP: 'DTP', ETC: 'ETC' });
 
     /**
      * Article 17(1)(a) individual rates as amended by UU 7/2021 (HPP), in Rupiah.

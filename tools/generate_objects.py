@@ -84,6 +84,7 @@ LISTS = [
         ('val_idwht_fac_pp55', 'PP 55/2022 - MSME Final 0.5%'),
         ('val_idwht_fac_treaty', 'Tax Treaty (SKD / DGT Form)'),
         ('val_idwht_fac_dtp', 'DTP - Borne by Government'),
+        ('val_idwht_fac_etc', 'Other Facility (Fasilitas Lainnya)'),
     ]),
     ('customlist_idl_idtype', 'IDL Tax ID Type', [
         ('val_idl_id_npwp', 'NPWP (16 digits)'),
@@ -135,7 +136,16 @@ LISTS = [
         ('val_idwht_doc_faktur', 'Tax Invoice (Faktur Pajak)'),
         ('val_idwht_doc_contract', 'Contract / Agreement'),
         ('val_idwht_doc_payment', 'Proof of Payment'),
-        ('val_idwht_doc_other', 'Other'),
+        ('val_idwht_doc_other', 'Other (Lainnya)'),
+        ('val_idwht_doc_announce', 'Announcement (Pengumuman)'),
+        ('val_idwht_doc_curracct', 'Current Account (Jasa Giro)'),
+        ('val_idwht_doc_decree', 'Decree'),
+        ('val_idwht_doc_deedeng', 'Deed of Engagement (Akta Perjanjian)'),
+        ('val_idwht_doc_deedgen', 'Deed of General Meeting (Akta RUPS)'),
+        ('val_idwht_doc_othfac', 'Other Facility Document (Dokumen Fasilitas Lainnya)'),
+        ('val_idwht_doc_statement', 'Statement Letter (Surat Pernyataan)'),
+        ('val_idwht_doc_taxreg', 'Tax Regulation Document (Dokumen Perpajakan)'),
+        ('val_idwht_doc_tradeconf', 'Trade Confirmation'),
     ]),
 ]
 

@@ -20,6 +20,10 @@
       <isinactive>F</isinactive>
       <value>DTP - Borne by Government</value>
     </customvalue>
+    <customvalue scriptid="val_idwht_fac_etc">
+      <isinactive>F</isinactive>
+      <value>Other Facility (Fasilitas Lainnya)</value>
+    </customvalue>
   </customvalues>
   <description>Indonesia Localization (IDL). Do not rename values: scripts resolve them by script ID.</description>
   <isinactive>F</isinactive>

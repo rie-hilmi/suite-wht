@@ -36,3 +36,23 @@ test('deadlines per PMK 81/2024', () => {
     assert.equal(JSON.stringify(ct.deadlines(12, 2026)), JSON.stringify({ deposit: '2027-01-15', filing: '2027-01-20' }));
     assert.equal(JSON.stringify(ct.deadlines(3, 2026)), JSON.stringify({ deposit: '2026-04-15', filing: '2026-04-20' }));
 });
+
+test('facility codes follow the Coretax list', () => {
+    const cert = (r) => (ct.buildXml(r.form || 'BPPU', [{ certNumber: 'X1', ...row, ...r }], header).match(/<TaxCertificate>([^<]*)</) || [])[1];
+    assert.equal(cert({ facility: 'PP55' }), 'PP23');
+    assert.equal(cert({ facility: 'SKB', article: 'PPH23' }), 'TaxExAr23');
+    assert.equal(cert({ facility: 'SKB', article: 'PPH22' }), 'TaxExAr22');
+    assert.equal(cert({ facility: 'SKB', article: 'PPH4_2', kop: '28-401-01' }), 'TaxExIntDep');
+    assert.equal(cert({ facility: 'SKB', article: 'PPH4_2', kop: '28-405-01' }), 'TaxExIntPhtb');
+    assert.equal(cert({ facility: 'ETC' }), 'ETC');
+    assert.equal(cert({ facility: 'DTP' }), 'DTP');
+    assert.equal(ct.DOCUMENT_CODE.OTHER, 'Other');
+});
+
+test('facility not allowed on the form or without a Coretax SKB code is reported', () => {
+    const v = (r) => ct.validateRows([{ ...row, certNumber: 'X1', ...r }], header).map((i) => i.message).join('|');
+    assert.match(v({ facility: 'SKB', article: 'PPH4_2', kop: '28-409-01' }), /no SKB code/);
+    assert.match(v({ facility: 'TREATY' }), /cannot be reported on BPPU/);
+    assert.match(v({ facility: 'PP55', form: 'BPNR' }), /cannot be reported on BPNR/);
+    assert.equal(v({ facility: 'SKB', article: 'PPH23' }), '');
+});
