@@ -112,7 +112,15 @@ test('expense report: Apply WHT without counterparty is rejected', () => {
     const rec = mockRecord('expensereport', { subsidiary: '1', trandate: '2026-11-30', [C.BODY.APPLY]: true }, {
         expense: [{ category: '3', amount: 1000, expensedate: '2026-11-10', [C.COL.APPLY]: true, [C.COL.CODE]: 'c23' }]
     });
-    assert.throws(() => engine.process({ rec, recordType: 'expensereport' }), /WHT Counterparty/);
+    assert.throws(() => engine.process({ rec, recordType: 'expensereport' }), /only be entered on lines with a Vendor/);
+});
+
+test('expense report: WHT code without Vendor is rejected even when Apply Withholding Tax is off', () => {
+    const engine = engineWith();
+    const rec = mockRecord('expensereport', { subsidiary: '1', trandate: '2026-11-30', [C.BODY.APPLY]: false }, {
+        expense: [{ category: '3', amount: 1000, expensedate: '2026-11-10', [C.COL.CODE]: 'c23' }]
+    });
+    assert.throws(() => engine.process({ rec, recordType: 'expensereport' }), /only be entered on lines with a Vendor/);
 });
 
 test('vendor bill hash is unchanged by the per-code expense report fields', () => {

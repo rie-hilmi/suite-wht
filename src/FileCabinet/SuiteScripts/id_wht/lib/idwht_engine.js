@@ -288,6 +288,16 @@ define(['N/error', './idwht_constants', './idwht_calc', './idwht_config'], (erro
         removeGeneratedLines(rec, def.sublists);
         const lines = collectLines(rec, def);
 
+        // Expense reports: WHT can only be entered on lines with a Vendor (also enforced for imports and
+        // web services, where the client script does not run).
+        if (def.lineCounterparty) {
+            lines.forEach((l) => {
+                if ((l.apply || l.codeId) && !l.counterparty) {
+                    fail('IDWHT_NO_COUNTERPARTY', `Expense line ${l.line + 1}: withholding tax can only be entered on lines with a Vendor (the vendor that earned the income). Select the Vendor or clear Apply WHT and WHT Code.`);
+                }
+            });
+        }
+
         if (!setup || !setup.enabled || !bool(rec.getValue({ fieldId: C.BODY.APPLY }))) {
             lines.forEach((l) => clearLineResults(rec, l));
             const empty = emptySummary(recordType);
@@ -365,9 +375,6 @@ define(['N/error', './idwht_constants', './idwht_calc', './idwht_config'], (erro
             let entity = bodyEntity;
             let tpIso = bodyTpIso;
             if (lineMode) {
-                if (!l.counterparty) {
-                    fail('IDWHT_NO_COUNTERPARTY', `Expense line ${l.line + 1} has Apply WHT checked but no WHT Counterparty (the vendor that earned the income).`);
-                }
                 entity = config.getEntity(l.counterparty);
                 tpIso = config.toIso(l.expenseDate || rec.getValue({ fieldId: 'trandate' }) || new Date());
             }

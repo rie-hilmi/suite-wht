@@ -1,16 +1,16 @@
 <transactioncolumncustomfield scriptid="custcol_idwht_vendor">
   <applyformatting>F</applyformatting>
   <defaultchecked>F</defaultchecked>
-  <description>Vendor that earned the income on this expense line (the recipient of the withholding slip). Required when Apply WHT is checked on an expense report.</description>
+  <description>Vendor that earned the income on this expense line (the recipient of the withholding slip). WHT fields on the line can only be entered once a vendor is selected.</description>
   <displaytype>NORMAL</displaytype>
   <encryptatrest>F</encryptatrest>
   <fieldtype>SELECT</fieldtype>
   <globalsearch>F</globalsearch>
-  <help>Vendor that earned the income on this expense line (the recipient of the withholding slip). Required when Apply WHT is checked on an expense report.</help>
+  <help>Vendor that earned the income on this expense line (the recipient of the withholding slip). WHT fields on the line can only be entered once a vendor is selected.</help>
   <isformula>F</isformula>
   <ismandatory>F</ismandatory>
   <isparent>F</isparent>
-  <label>WHT Counterparty</label>
+  <label>Vendor</label>
   <onparentdelete>NO_ACTION</onparentdelete>
   <selectrecordtype>-3</selectrecordtype>
   <storevalue>T</storevalue>

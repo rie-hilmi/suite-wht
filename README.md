@@ -94,7 +94,9 @@ are restricted to the Administrator role (add your tax/accounting roles to their
   Tax (PPh)* subtab shows the total and any messages (e.g. surcharge, missing KOP).
 * **Expense reports**: when an employee paid a vendor for a service subject to WHT (e.g. a freelance
   trainer, a consultant), accounting ticks **Apply Withholding Tax** on the report during review and selects
-  the vendor in **WHT Counterparty** on the line (the code defaults from the vendor, then from the report).
+  the vendor in the **Vendor** column of the line. The line's *Apply WHT* and *WHT Code* stay disabled until a
+  Vendor is selected (and are cleared if it is removed); the code then defaults from the vendor, then from
+  the report. Saving rejects WHT on a line without a Vendor, also for CSV imports and web services.
   One register row is created per code × vendor × expense date; the line's reference number is the document
   number. Two cases:
   * the employee **withheld** the tax and paid the vendor net → leave gross-up off: a negative line on the

@@ -97,8 +97,10 @@ The standard SuiteApp does not withhold on expense reports. In Indonesia a compa
 when an employee pays a vendor on its behalf (the company is the payer of the income), so IDWHT supports them:
 
 * **Counterparty per line.** The header entity is the employee, who is not the income recipient. Each expense
-  line has a **WHT Counterparty** (vendor) field; its NPWP/NIK, surcharge, default code, gross-up flag and
-  facility certificates are used. Apply WHT without a counterparty is rejected.
+  line has a **Vendor** column (`custcol_idwht_vendor`); its NPWP/NIK, surcharge, default code, gross-up flag
+  and facility certificates are used. WHT can only be entered on a line once its Vendor is selected: the
+  client script disables *Apply WHT* / *WHT Code* until then and clears them if the Vendor is removed, and the
+  user event rejects a line with Apply WHT or a WHT code but no Vendor (imports, web services).
 * **Tax point = expense date** of the line (the day the income was paid). There is no header tax point date.
   Kurs Pajak is looked up per expense date.
 * Calculation is grouped per **code × counterparty × expense date**, one register row each; the line

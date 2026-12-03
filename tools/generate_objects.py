@@ -425,8 +425,8 @@ COLUMN_FIELDS = [
 # Expense report only: the vendor (income recipient) per line. On expense reports the employee is only
 # the payer's agent; the person or business that earned the income is the withholding counterparty.
 EXPREP_ONLY_COLUMN_FIELDS = [
-    F('custcol_idwht_vendor', 'WHT Counterparty', 'SELECT', VENDOR,
-      help_text='Vendor that earned the income on this expense line (the recipient of the withholding slip). Required when Apply WHT is checked on an expense report.'),
+    F('custcol_idwht_vendor', 'Vendor', 'SELECT', VENDOR,
+      help_text='Vendor that earned the income on this expense line (the recipient of the withholding slip). WHT fields on the line can only be entered once a vendor is selected.'),
 ]
 
 
