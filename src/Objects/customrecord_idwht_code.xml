@@ -157,22 +157,23 @@
       <searchlevel>2</searchlevel>
       <showinlist>F</showinlist>
     </customrecordcustomfield>
-    <customrecordcustomfield scriptid="custrecord_idwht_code_kop">
+    <customrecordcustomfield scriptid="custrecord_idwht_code_kopref">
       <accesslevel>2</accesslevel>
       <allowquickadd>F</allowquickadd>
       <applyformatting>F</applyformatting>
       <defaultchecked>F</defaultchecked>
-      <description>Kode Objek Pajak as listed in Coretax, e.g. 24-xxx-xx. Required for e-filing.</description>
+      <description>Tax object (Kode Objek Pajak) this code withholds on, from the IDWHT Kode Objek Pajak list. Reported on the bukti potong and required for e-filing.</description>
       <displaytype>NORMAL</displaytype>
       <encryptatrest>F</encryptatrest>
-      <fieldtype>TEXT</fieldtype>
+      <fieldtype>SELECT</fieldtype>
       <globalsearch>F</globalsearch>
-      <help>Kode Objek Pajak as listed in Coretax, e.g. 24-xxx-xx. Required for e-filing.</help>
+      <help>Tax object (Kode Objek Pajak) this code withholds on, from the IDWHT Kode Objek Pajak list. Reported on the bukti potong and required for e-filing.</help>
       <isformula>F</isformula>
       <ismandatory>F</ismandatory>
       <isparent>F</isparent>
-      <label>Tax Object Code (KOP)</label>
-      <maxlength>20</maxlength>
+      <label>Kode Objek Pajak (KOP)</label>
+      <onparentdelete>NO_ACTION</onparentdelete>
+      <selectrecordtype>[scriptid=customrecord_idwht_kop]</selectrecordtype>
       <storevalue>T</storevalue>
       <rolerestrict>F</rolerestrict>
       <searchlevel>2</searchlevel>

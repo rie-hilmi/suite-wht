@@ -73,15 +73,17 @@ define(['N/search', 'N/query', 'N/cache', 'N/format', './idwht_constants', './id
         // ------------------------------------------------------------------ setup
         const loadSetups = () => {
             const S = C.SETUP;
-            const cols = [S.SUBSIDIARY, S.ENABLED, S.SALES_TAXPOINT, S.AUTO_APPLY, S.ROUNDING, S.REQUIRE_KURS,
+            const cols = [S.SUBSIDIARY, S.ENABLED, S.PURCHASE_TAXPOINT, S.SALES_TAXPOINT, S.ROUNDING, S.ROUNDING_PRECISION, S.REQUIRE_KURS,
                 S.LOCK_REPORTED, S.NPWP, S.NITKU, S.SIGNER, S.LINE_TAXCODE];
             return searchAll(C.RECORD.SETUP, [['isinactive', 'is', 'F']], ['internalid'].concat(cols)).map((r) => ({
                 id: r.id,
                 subsidiary: str(r.getValue(S.SUBSIDIARY)),
                 enabled: bool(r.getValue(S.ENABLED)),
+                purchaseTaxPoint: lists.keyOf(C.LIST.TAXPOINT, r.getValue(S.PURCHASE_TAXPOINT), C.VAL.TAXPOINT) || 'ACCRUAL',
                 salesTaxPoint: lists.keyOf(C.LIST.TAXPOINT, r.getValue(S.SALES_TAXPOINT), C.VAL.TAXPOINT) || 'ACCRUAL',
-                autoApply: bool(r.getValue(S.AUTO_APPLY)),
-                rounding: lists.keyOf(C.LIST.ROUNDING, r.getValue(S.ROUNDING), C.VAL.ROUNDING) || calc.ROUNDING.DOWN,
+                rounding: lists.keyOf(C.LIST.ROUNDING, r.getValue(S.ROUNDING), C.VAL.ROUNDING) || calc.DEFAULT_ROUNDING,
+                roundingPrecision: calc.toNumber(r.getValue(S.ROUNDING_PRECISION)) > 0
+                    ? calc.toNumber(r.getValue(S.ROUNDING_PRECISION)) : calc.DEFAULT_PRECISION,
                 requireKurs: bool(r.getValue(S.REQUIRE_KURS)),
                 lockReported: bool(r.getValue(S.LOCK_REPORTED)),
                 npwp: tin.digitsOnly(r.getValue(S.NPWP)),
@@ -142,7 +144,8 @@ define(['N/search', 'N/query', 'N/cache', 'N/format', './idwht_constants', './id
                     dppPercent: dpp === '' ? 100 : calc.toNumber(dpp),
                     method: lists.keyOf(C.LIST.METHOD, r.getValue(K.METHOD), C.VAL.METHOD) || calc.METHOD.FLAT,
                     brackets: str(r.getValue(K.BRACKETS)) || null,
-                    kop: str(r.getValue(K.KOP)).trim(),
+                    kopId: str(r.getValue(K.KOP)),
+                    kop: str(r.getText(K.KOP)).trim(), // KOP record name = the Kode Objek Pajak
                     kjs: str(r.getValue(K.KJS)).trim(),
                     availability: lists.keyOf(C.LIST.AVAILABILITY, r.getValue(K.AVAILABILITY), C.VAL.AVAILABILITY) || 'BOTH',
                     validFrom: r.getValue(K.VALID_FROM) ? toIso(r.getValue(K.VALID_FROM)) : '',

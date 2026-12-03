@@ -3,9 +3,12 @@
  * Transaction engine: reads eligible lines, resolves WHT codes and facilities, computes the tax per code,
  * writes line-level results, (re)generates the WHT posting lines and stores a JSON summary on the transaction.
  *
- * Behaviour mirrors the standard NetSuite Withholding Tax SuiteApp (apply flag on header and lines,
- * default codes, WHT lines generated on save and regenerated on every edit, preview on orders),
- * adapted to Indonesian rules (see docs/DESIGN.md).
+ * Behaviour follows the standard NetSuite Withholding Tax SuiteApp (WHT lines generated on save and regenerated
+ * on every edit, accrual or payment tax point, preview on orders) with these changes (see docs/DESIGN.md):
+ *  - WHT is entered per line only: WHT Tax Type -> WHT Tax Code -> WHT Rate. There is no Apply checkbox and no
+ *    header-level code: a line is subject to WHT exactly when it has a WHT Tax Code.
+ *  - The rate defaults from the code and can be overridden per line (nominal rate before surcharge).
+ *  - Indonesian rules (base excl. VAT, surcharge without NPWP, facilities, Kurs Pajak, configurable rounding).
  *
  * Designed to run in a User Event beforeSubmit on a record in STANDARD mode.
  *
@@ -111,8 +114,9 @@ define(['N/error', './idwht_constants', './idwht_calc', './idwht_config'], (erro
                 const l = {
                     sublistId,
                     line: i,
-                    apply: bool(safeGet(rec, sublistId, C.COL.APPLY, i)),
+                    typeId: str(safeGet(rec, sublistId, C.COL.TYPE, i)),
                     codeId: str(safeGet(rec, sublistId, C.COL.CODE, i)),
+                    rateRaw: safeGet(rec, sublistId, C.COL.RATE, i),
                     amount: calc.toNumber(safeGet(rec, sublistId, 'amount', i)),
                     ref: str(safeGet(rec, sublistId, def.lineCounterparty ? 'category' : REF_FIELD[sublistId], i)),
                     department: safeGet(rec, sublistId, 'department', i),
@@ -128,42 +132,6 @@ define(['N/error', './idwht_constants', './idwht_calc', './idwht_config'], (erro
             }
         });
         return lines;
-    };
-
-    /** Default code resolution: item/account -> transaction default -> entity default. */
-    const autoApply = (rec, lines, bodyCode, entity) => {
-        const pending = lines.filter((l) => !l.codeId);
-        if (!pending.length) { return; }
-        const itemDefaults = config.getItemDefaults(pending.filter((l) => l.sublistId === 'item').map((l) => l.ref));
-        const accountDefaults = config.getAccountDefaults(pending.filter((l) => l.sublistId === 'expense').map((l) => l.ref));
-        pending.forEach((l) => {
-            const code = (l.sublistId === 'item' ? itemDefaults[l.ref] : accountDefaults[l.ref])
-                || bodyCode || (entity ? entity.defaultCode : '');
-            if (code) {
-                l.codeId = code;
-                l.apply = true;
-                rec.setSublistValue({ sublistId: l.sublistId, fieldId: C.COL.APPLY, line: l.line, value: true });
-                rec.setSublistValue({ sublistId: l.sublistId, fieldId: C.COL.CODE, line: l.line, value: code });
-            }
-        });
-    };
-
-    /**
-     * Expense reports: the income recipient is the vendor on each line (custcol_idwht_vendor), not the
-     * employee on the header. Lines without a counterparty are never defaulted.
-     * Default: vendor's Default WHT Code -> report's Default WHT Code.
-     */
-    const autoApplyCounterparty = (rec, lines, bodyCode) => {
-        lines.filter((l) => !l.codeId && l.counterparty).forEach((l) => {
-            const entity = config.getEntity(l.counterparty);
-            const code = (entity && entity.defaultCode) || bodyCode;
-            if (code) {
-                l.codeId = code;
-                l.apply = true;
-                rec.setSublistValue({ sublistId: l.sublistId, fieldId: C.COL.APPLY, line: l.line, value: true });
-                rec.setSublistValue({ sublistId: l.sublistId, fieldId: C.COL.CODE, line: l.line, value: code });
-            }
-        });
     };
 
     const insertLine = (rec, sublistId, values, segments, taxCode) => {
@@ -292,13 +260,18 @@ define(['N/error', './idwht_constants', './idwht_calc', './idwht_config'], (erro
         // web services, where the client script does not run).
         if (def.lineCounterparty) {
             lines.forEach((l) => {
-                if ((l.apply || l.codeId) && !l.counterparty) {
-                    fail('IDWHT_NO_COUNTERPARTY', `Expense line ${l.line + 1}: withholding tax can only be entered on lines with a Vendor (the vendor that earned the income). Select the Vendor or clear Apply WHT and WHT Code.`);
+                if ((l.typeId || l.codeId) && !l.counterparty) {
+                    fail('IDWHT_NO_COUNTERPARTY', `Expense line ${l.line + 1}: withholding tax can only be entered on lines with a Vendor (the vendor that earned the income). Select the Vendor or clear WHT Tax Type and WHT Tax Code.`);
                 }
             });
         }
+        lines.forEach((l) => {
+            if (l.typeId && !l.codeId) {
+                fail('IDWHT_NO_CODE', `Line ${l.line + 1} (${l.sublistId}) has a WHT Tax Type but no WHT Tax Code. Select the code or clear the type.`);
+            }
+        });
 
-        if (!setup || !setup.enabled || !bool(rec.getValue({ fieldId: C.BODY.APPLY }))) {
+        if (!setup || !setup.enabled || !lines.some((l) => l.codeId)) {
             lines.forEach((l) => clearLineResults(rec, l));
             const empty = emptySummary(recordType);
             writeBody(rec, empty, []);
@@ -307,6 +280,9 @@ define(['N/error', './idwht_constants', './idwht_calc', './idwht_config'], (erro
 
         const messages = [];
         const lineMode = !!def.lineCounterparty;
+        // Accrual: WHT posted and registered on this transaction. Payment: calculated here, posted when paid.
+        const taxPointSetting = def.direction === 'PURCHASE' ? setup.purchaseTaxPoint : setup.salesTaxPoint;
+        const tranTaxPoint = def.posting === 'ALWAYS' || (def.posting === 'SETUP' && taxPointSetting !== 'PAYMENT');
         const trandateIso = config.toIso(rec.getValue({ fieldId: 'trandate' }) || new Date());
 
         // Counterparty and tax point. Standard transactions: header entity and header tax point date.
@@ -322,7 +298,7 @@ define(['N/error', './idwht_constants', './idwht_calc', './idwht_config'], (erro
                 rec.setValue({ fieldId: C.BODY.TAXPOINT_DATE, value: tpValue });
             }
             bodyTpIso = config.toIso(tpValue);
-            if (def.direction === 'PURCHASE' && bodyTpIso > trandateIso) {
+            if (def.direction === 'PURCHASE' && tranTaxPoint && bodyTpIso > trandateIso) {
                 fail('IDWHT_TAX_POINT', 'The WHT tax point date cannot be later than the transaction date. Under the Income Tax Law, withholding is due at the earliest of payment, accrual or due date.');
             }
         }
@@ -352,25 +328,33 @@ define(['N/error', './idwht_constants', './idwht_calc', './idwht_config'], (erro
             return out;
         };
 
-        const bodyCode = str(rec.getValue({ fieldId: C.BODY.CODE }));
-        if (setup.autoApply) {
-            if (lineMode) {
-                autoApplyCounterparty(rec, lines, bodyCode);
-            } else {
-                autoApply(rec, lines, bodyCode, bodyEntity);
-            }
-        }
-
-        // Group applicable lines per code (and, for expense reports, per counterparty and expense date).
+        // Group WHT lines per code and rate (and, for expense reports, per counterparty and expense date).
         const groups = {};
         const groupOrder = [];
         lines.forEach((l) => {
-            if (!l.apply) {
+            if (!l.codeId) {
                 clearLineResults(rec, l);
                 return;
             }
-            if (!l.codeId) {
-                fail('IDWHT_NO_CODE', `Line ${l.line + 1} (${l.sublistId}) has Apply WHT checked but no WHT code.`);
+            const lineCode = config.getCode(l.codeId);
+            if (!lineCode) { fail('IDWHT_BAD_CODE', `Line ${l.line + 1}: WHT code ${l.codeId} is inactive or does not exist.`); }
+            if (l.typeId && l.typeId !== lineCode.typeId) {
+                fail('IDWHT_TYPE_MISMATCH', `Line ${l.line + 1} (${l.sublistId}): WHT Tax Code "${lineCode.name}" does not belong to the selected WHT Tax Type.`);
+            }
+            if (!l.typeId) {
+                l.typeId = lineCode.typeId;
+                safeSet(rec, l.sublistId, C.COL.TYPE, l.line, l.typeId);
+            }
+            // Rate: defaults from the code, user override wins (blank = default). Progressive codes use brackets.
+            const progressive = lineCode.method === calc.METHOD.PROGRESSIVE;
+            const blankRate = l.rateRaw === null || l.rateRaw === undefined || l.rateRaw === '';
+            let rate = null;
+            if (!progressive) {
+                rate = blankRate ? lineCode.rate : calc.toNumber(l.rateRaw);
+                if (rate < 0 || rate >= 100) {
+                    fail('IDWHT_BAD_RATE', `Line ${l.line + 1} (${l.sublistId}): WHT Rate must be between 0 and 100.`);
+                }
+                if (blankRate) { safeSet(rec, l.sublistId, C.COL.RATE, l.line, rate); }
             }
             let entity = bodyEntity;
             let tpIso = bodyTpIso;
@@ -378,9 +362,11 @@ define(['N/error', './idwht_constants', './idwht_calc', './idwht_config'], (erro
                 entity = config.getEntity(l.counterparty);
                 tpIso = config.toIso(l.expenseDate || rec.getValue({ fieldId: 'trandate' }) || new Date());
             }
-            const key = lineMode ? `${l.codeId}|${l.counterparty}|${tpIso}` : l.codeId;
+            const key = `${l.codeId}|${rate === null ? '' : rate}${lineMode ? `|${l.counterparty}|${tpIso}` : ''}`;
             if (!groups[key]) {
-                groups[key] = { codeId: l.codeId, entity, tpIso, lines: [], base: 0, refs: [] };
+                groups[key] = {
+                    codeId: l.codeId, rate, rateOverridden: rate !== null && rate !== lineCode.rate, entity, tpIso, lines: [], base: 0, refs: []
+                };
                 groupOrder.push(key);
             }
             const g = groups[key];
@@ -389,7 +375,6 @@ define(['N/error', './idwht_constants', './idwht_calc', './idwht_config'], (erro
             if (l.refNumber && g.refs.indexOf(l.refNumber) < 0) { g.refs.push(l.refNumber); }
         });
 
-        const tranTaxPoint = def.posting === 'ALWAYS' || (def.posting === 'SETUP' && setup.salesTaxPoint === 'ACCRUAL');
         const results = [];
 
         groupOrder.forEach((key) => {
@@ -417,13 +402,15 @@ define(['N/error', './idwht_constants', './idwht_calc', './idwht_config'], (erro
             // Facility certificates (SKB, PP 55, treaty, DTP) only matter when we are the withholder/collector.
             const cert = weWithhold && entity ? config.findCertificate(entity.id, type.id, tpIso) : null;
             const facility = cert ? cert.facility : 'NONE';
+            let rate = g.rate === null ? code.rate : g.rate;
             if (facility === 'PP55') {
                 const alt = cert.altCodeId ? config.getCode(cert.altCodeId) : null;
                 if (!alt) {
                     fail('IDWHT_PP55_CODE', `PP 55/2022 certificate ${cert.number} has no active replacement tax code.`);
                 }
-                messages.push(`${code.name} replaced by ${alt.name} (PP 55/2022 certificate ${cert.number}).`);
+                messages.push(`${code.name} replaced by ${alt.name} (PP 55/2022 certificate ${cert.number})${g.rateOverridden ? '; the rate entered on the line was replaced by the code rate' : ''}.`);
                 code = alt;
+                rate = code.rate;
                 type = config.getType(code.typeId);
                 if (!type) { fail('IDWHT_BAD_TYPE', `WHT code "${code.name}" has no active tax type.`); }
                 direction = def.direction === 'PURCHASE' ? 'PURCHASE' : (type.isCollection ? 'SALES_COLLECTED' : 'SALES_WITHHELD');
@@ -432,6 +419,11 @@ define(['N/error', './idwht_constants', './idwht_calc', './idwht_config'], (erro
             if (facility === 'TREATY' && !(entity && entity.isForeign)) {
                 messages.push(`Treaty certificate ${cert.number} ignored: counterparty is not set up as a non-resident.`);
                 effectiveFacility = 'NONE';
+            } else if (facility === 'TREATY' && g.rateOverridden) {
+                messages.push(`${code.name}: treaty rate of certificate ${cert.number} applied instead of the rate entered on the line.`);
+            }
+            if (g.rateOverridden && facility !== 'PP55' && effectiveFacility !== 'TREATY') {
+                messages.push(`${code.name}: rate ${rate}% entered on the line instead of the code rate ${code.rate}%.`);
             }
 
             const surchargeApplies = weWithhold && type.surcharge > 0 && !(entity && (entity.tinValid || entity.isForeign));
@@ -444,7 +436,7 @@ define(['N/error', './idwht_constants', './idwht_calc', './idwht_config'], (erro
                 kurs,
                 txnDecimals: currency.precision,
                 method: code.method,
-                rate: code.rate,
+                rate,
                 dppPercent: code.dppPercent,
                 brackets: code.brackets,
                 surchargePercent: type.surcharge,
@@ -452,7 +444,8 @@ define(['N/error', './idwht_constants', './idwht_calc', './idwht_config'], (erro
                 facility: effectiveFacility === 'PP55' ? 'NONE' : effectiveFacility,
                 facilityRate: cert ? cert.rate : 0,
                 grossUp,
-                rounding: setup.rounding
+                rounding: setup.rounding,
+                roundingPrecision: setup.roundingPrecision
             });
             if (result.base < 0) {
                 fail('IDWHT_NEGATIVE_BASE', `The WHT base for code "${code.name}" is negative. Down-payment deductions cannot exceed the amount subject to withholding.`);
@@ -474,13 +467,13 @@ define(['N/error', './idwht_constants', './idwht_calc', './idwht_config'], (erro
             const lineBase = calc.allocate(result.base, weights, currency.precision);
             g.lines.forEach((l, i) => {
                 rec.setSublistValue({ sublistId: l.sublistId, fieldId: C.COL.BASE, line: l.line, value: lineBase[i] });
-                rec.setSublistValue({ sublistId: l.sublistId, fieldId: C.COL.RATE, line: l.line, value: result.rate });
                 rec.setSublistValue({ sublistId: l.sublistId, fieldId: C.COL.AMOUNT, line: l.line, value: lineWht[i] });
             });
 
             const register = def.posting !== 'NEVER' && (tranTaxPoint || direction === 'SALES_COLLECTED');
             results.push({
                 code, type, direction, cert, result, register, entity, kurs, kursRef,
+                rateOverridden: g.rateOverridden && facility !== 'PP55' && effectiveFacility !== 'TREATY',
                 taxPointDate: tpIso,
                 docNumber: g.refs.join(', ').substring(0, 100),
                 post: register && result.posted,
@@ -515,6 +508,9 @@ define(['N/error', './idwht_constants', './idwht_calc', './idwht_config'], (erro
             kurs: lineMode ? null : kursFor(bodyTpIso).kurs,
             kursRef: lineMode ? '' : kursFor(bodyTpIso).kursRef,
             salesTaxPoint: setup.salesTaxPoint,
+            purchaseTaxPoint: setup.purchaseTaxPoint,
+            // Effective tax point of this transaction: ACCRUAL (posted here) or PAYMENT (posted when paid).
+            taxPoint: tranTaxPoint ? 'ACCRUAL' : 'PAYMENT',
             lineCounterparty: lineMode,
             entity: lineMode ? null : entitySnapshot(bodyEntity),
             codes: results.map((r) => Object.assign({
@@ -538,6 +534,8 @@ define(['N/error', './idwht_constants', './idwht_calc', './idwht_config'], (erro
                 wht: r.result.wht,
                 whtIdr: r.result.whtIdr,
                 rate: r.result.rate,
+                nominalRate: r.result.nominalRate,
+                rateOverridden: !!r.rateOverridden,
                 surcharge: r.result.surchargeApplied,
                 grossUp: r.result.grossUp,
                 posted: r.post,

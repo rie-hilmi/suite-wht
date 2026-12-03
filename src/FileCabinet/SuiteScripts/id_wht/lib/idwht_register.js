@@ -16,7 +16,7 @@ define(['N/search', 'N/record', './idwht_constants', './idwht_lists', './idwht_c
 
     /**
      * Register rows linked to a transaction through a given field (TRAN, SOURCE_TRAN or PAYMENT).
-     * @returns {Array<{id:string, status:string|null, codeId:string, wht:number, sourceId:string, paymentId:string}>}
+     * @returns {Array<{id:string, status:string|null, codeId:string, rate:number, wht:number, sourceId:string, paymentId:string}>}
      */
     const find = (fieldId, ids) => {
         const list = [].concat(ids).filter(Boolean);
@@ -25,12 +25,13 @@ define(['N/search', 'N/record', './idwht_constants', './idwht_lists', './idwht_c
         search.create({
             type: C.RECORD.REGISTER,
             filters: [[fieldId, 'anyof', list], 'AND', ['isinactive', 'is', 'F']],
-            columns: [R.STATUS, R.CODE, R.WHT, R.SOURCE_TRAN, R.PAYMENT, R.TRAN]
+            columns: [R.STATUS, R.CODE, R.RATE, R.WHT, R.SOURCE_TRAN, R.PAYMENT, R.TRAN]
         }).run().each((r) => {
             out.push({
                 id: r.id,
                 status: lists.keyOf(C.LIST.STATUS, r.getValue(R.STATUS), C.VAL.STATUS),
                 codeId: str(r.getValue(R.CODE)),
+                rate: parseFloat(str(r.getValue(R.RATE)).replace('%', '')) || 0,
                 wht: Number(r.getValue(R.WHT)) || 0,
                 tranId: str(r.getValue(R.TRAN)),
                 sourceId: str(r.getValue(R.SOURCE_TRAN)),

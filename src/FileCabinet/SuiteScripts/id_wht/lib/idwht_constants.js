@@ -12,6 +12,7 @@ define([], () => {
         SETUP: 'customrecord_idwht_setup',
         TYPE: 'customrecord_idwht_type',
         CODE: 'customrecord_idwht_code',
+        KOP: 'customrecord_idwht_kop',
         CERT: 'customrecord_idwht_cert',
         KURS: 'customrecord_idwht_kurs',
         REGISTER: 'customrecord_idwht_reg'
@@ -38,7 +39,7 @@ define([], () => {
         METHOD: { FLAT: 'val_idwht_flat', PROGRESSIVE: 'val_idwht_progressive' },
         AVAILABILITY: { PURCHASE: 'val_idwht_avail_purchase', SALE: 'val_idwht_avail_sale', BOTH: 'val_idwht_avail_both' },
         TAXPOINT: { ACCRUAL: 'val_idwht_tp_accrual', PAYMENT: 'val_idwht_tp_payment' },
-        ROUNDING: { DOWN: 'val_idwht_round_down', HALF_UP: 'val_idwht_round_halfup', UP: 'val_idwht_round_up' },
+        ROUNDING: { NONE: 'val_idwht_round_none', UP: 'val_idwht_round_up', DOWN: 'val_idwht_round_down', HALF_UP: 'val_idwht_round_halfup' },
         FACILITY: { NONE: 'val_idwht_fac_none', SKB: 'val_idwht_fac_skb', PP55: 'val_idwht_fac_pp55', TREATY: 'val_idwht_fac_treaty', DTP: 'val_idwht_fac_dtp' },
         IDTYPE: { NPWP: 'val_idwht_id_npwp', NIK: 'val_idwht_id_nik', FOREIGN: 'val_idwht_id_foreign' },
         DIRECTION: { PURCHASE: 'val_idwht_dir_purchase', SALES_WITHHELD: 'val_idwht_dir_sales_wh', SALES_COLLECTED: 'val_idwht_dir_sales_col' },
@@ -47,8 +48,6 @@ define([], () => {
     });
 
     const BODY = Object.freeze({
-        APPLY: 'custbody_idwht_apply',
-        CODE: 'custbody_idwht_code',
         TAXPOINT_DATE: 'custbody_idwht_tp_date',
         GROSSUP: 'custbody_idwht_grossup',
         DOC_TYPE: 'custbody_idwht_doc_type',
@@ -62,7 +61,7 @@ define([], () => {
     });
 
     const COL = Object.freeze({
-        APPLY: 'custcol_idwht_apply',
+        TYPE: 'custcol_idwht_type',
         CODE: 'custcol_idwht_code',
         BASE: 'custcol_idwht_base',
         RATE: 'custcol_idwht_rate',
@@ -86,9 +85,10 @@ define([], () => {
     const SETUP = Object.freeze({
         SUBSIDIARY: 'custrecord_idwht_set_subsidiary',
         ENABLED: 'custrecord_idwht_set_enabled',
+        PURCHASE_TAXPOINT: 'custrecord_idwht_set_purch_tp',
         SALES_TAXPOINT: 'custrecord_idwht_set_sales_tp',
-        AUTO_APPLY: 'custrecord_idwht_set_autoapply',
         ROUNDING: 'custrecord_idwht_set_rounding',
+        ROUNDING_PRECISION: 'custrecord_idwht_set_round_prec',
         REQUIRE_KURS: 'custrecord_idwht_set_req_kurs',
         LOCK_REPORTED: 'custrecord_idwht_set_lock',
         NPWP: 'custrecord_idwht_set_npwp',
@@ -119,11 +119,17 @@ define([], () => {
         DPP: 'custrecord_idwht_code_dpp',
         METHOD: 'custrecord_idwht_code_method',
         BRACKETS: 'custrecord_idwht_code_brackets',
-        KOP: 'custrecord_idwht_code_kop',
+        KOP: 'custrecord_idwht_code_kopref',
         KJS: 'custrecord_idwht_code_kjs',
         AVAILABILITY: 'custrecord_idwht_code_avail',
         VALID_FROM: 'custrecord_idwht_code_from',
         VALID_TO: 'custrecord_idwht_code_to'
+    });
+
+    const KOP = Object.freeze({
+        DESCRIPTION: 'custrecord_idwht_kop_desc',
+        ARTICLE: 'custrecord_idwht_kop_article',
+        FORM: 'custrecord_idwht_kop_form'
     });
 
     const CERT = Object.freeze({
@@ -198,12 +204,14 @@ define([], () => {
      * direction: PURCHASE = we are the withholder (pemotong).
      *            SALES    = our customer withholds from us, or we collect PPh 22 (pemungut).
      * posting:   'ALWAYS' - WHT lines are always posted on the transaction (accrual tax point).
-     *            'SETUP'  - depends on the sales tax point in setup (accrual vs payment).
+     *            'SETUP'  - depends on the tax point in setup (accrual vs payment): the purchase tax point for
+     *                       purchases, the sales tax point for sales. On payment the transaction only calculates;
+     *                       the WHT is posted and registered when it is paid (see idwht_payment).
      *            'NEVER'  - preview only (orders).
      */
     const TRANSACTIONS = Object.freeze({
-        vendorbill: { direction: 'PURCHASE', sublists: ['item', 'expense'], posting: 'ALWAYS', isCredit: false },
-        vendorcredit: { direction: 'PURCHASE', sublists: ['item', 'expense'], posting: 'ALWAYS', isCredit: true },
+        vendorbill: { direction: 'PURCHASE', sublists: ['item', 'expense'], posting: 'SETUP', isCredit: false },
+        vendorcredit: { direction: 'PURCHASE', sublists: ['item', 'expense'], posting: 'SETUP', isCredit: true },
         check: { direction: 'PURCHASE', sublists: ['item', 'expense'], posting: 'ALWAYS', isCredit: false },
         purchaseorder: { direction: 'PURCHASE', sublists: ['item', 'expense'], posting: 'NEVER', isCredit: false },
         expensereport: { direction: 'PURCHASE', sublists: ['expense'], posting: 'ALWAYS', isCredit: false, lineCounterparty: true, currencyField: 'expensereportcurrency' },
@@ -227,7 +235,7 @@ define([], () => {
     const SUMMARY_VERSION = 1;
 
     return {
-        RECORD, LIST, VAL, BODY, COL, ENTITY, ITEM, ACCOUNT, SETUP, TYPE, CODE, CERT, KURS, REG,
+        RECORD, LIST, VAL, BODY, COL, ENTITY, ITEM, ACCOUNT, SETUP, TYPE, CODE, KOP, CERT, KURS, REG,
         TRANSACTIONS, SKIP_ITEM_TYPES, IDR, CACHE_NAME, CACHE_TTL, SUMMARY_VERSION
     };
 });

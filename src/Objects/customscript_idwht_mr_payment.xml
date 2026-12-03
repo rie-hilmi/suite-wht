@@ -1,5 +1,5 @@
 <mapreducescript scriptid="customscript_idwht_mr_payment">
-  <description>Completes payment-basis WHT processing for customer payments that exceeded user event governance.</description>
+  <description>Completes payment-basis WHT processing for bill and customer payments that exceeded user event governance.</description>
   <isinactive>F</isinactive>
   <name>IDWHT Pending Payment Processor (MR)</name>
   <notifyadmins>F</notifyadmins>

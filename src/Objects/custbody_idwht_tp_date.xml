@@ -1,12 +1,12 @@
 <transactionbodycustomfield scriptid="custbody_idwht_tp_date">
   <applyformatting>F</applyformatting>
   <defaultchecked>F</defaultchecked>
-  <description>Date the tax became due (earlier of accrual, payment or due date). Defaults to the transaction date and determines the tax period (masa pajak).</description>
+  <description>Date the tax became due (earlier of accrual, payment or due date). Defaults to the transaction date and determines the tax period (masa pajak). Ignored when the tax point is on payment.</description>
   <displaytype>NORMAL</displaytype>
   <encryptatrest>F</encryptatrest>
   <fieldtype>DATE</fieldtype>
   <globalsearch>F</globalsearch>
-  <help>Date the tax became due (earlier of accrual, payment or due date). Defaults to the transaction date and determines the tax period (masa pajak).</help>
+  <help>Date the tax became due (earlier of accrual, payment or due date). Defaults to the transaction date and determines the tax period (masa pajak). Ignored when the tax point is on payment.</help>
   <isformula>F</isformula>
   <ismandatory>F</ismandatory>
   <isparent>F</isparent>

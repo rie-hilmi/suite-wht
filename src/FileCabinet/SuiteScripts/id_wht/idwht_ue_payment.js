@@ -1,9 +1,12 @@
 /**
  * idwht_ue_payment.js
- * Indonesia Withholding Tax - Customer Payment User Event (payment tax point for PPh withheld by customers).
+ * Indonesia Withholding Tax - Payment User Event (payment tax point), deployed on:
+ *  - Bill Payment (vendorpayment)       : purchases on payment basis - WHT settlement bill credits (withheld)
+ *                                          and journals (gross-up), register rows with the payment date.
+ *  - Customer Payment (customerpayment) : PPh withheld by customers - settlement credit memos.
  *
- *  beforeSubmit : blocks changes/deletion when the customer's bukti potong was already recorded as received.
- *  afterSubmit  : creates WHT settlement credit memos and register rows; reverses them on edit/delete.
+ *  beforeSubmit : blocks changes/deletion once the related bukti potong was reported / received.
+ *  afterSubmit  : creates the settlement transactions and register rows; reverses them on edit/delete.
  *                 Work that does not fit in the user event governance is queued to the Map/Reduce processor.
  *
  * @NApiVersion 2.1
@@ -28,9 +31,10 @@ define(['N/task', 'N/error', 'N/log', './lib/idwht_constants', './lib/idwht_regi
             const old = context.oldRecord;
             if (context.type === E.EDIT && payment.signature(old) === payment.signature(context.newRecord)) { return; }
             if (register.hasLocked(C.REG.PAYMENT, old.id)) {
+                const profile = payment.PROFILES[old.type] || payment.PROFILES.customerpayment;
                 throw error.create({
                     name: 'IDWHT_LOCKED',
-                    message: 'The bukti potong withheld by the customer on this payment has been recorded as received. Applied amounts cannot be changed and the payment cannot be deleted.',
+                    message: `${profile.lockedMessage} Applied amounts cannot be changed and the payment cannot be deleted.`,
                     notifyOff: true
                 });
             }
@@ -38,10 +42,12 @@ define(['N/task', 'N/error', 'N/log', './lib/idwht_constants', './lib/idwht_regi
 
         const afterSubmit = (context) => {
             const E = context.UserEventType;
-            const id = (context.newRecord || context.oldRecord).id;
+            const rec = context.newRecord || context.oldRecord;
+            const id = rec.id;
+            const payType = rec.type;
             try {
                 if (context.type === E.DELETE) {
-                    payment.reversePayment(id);
+                    payment.reversePayment(id, payType);
                     return;
                 }
                 if (context.type === E.EDIT) {
@@ -50,19 +56,19 @@ define(['N/task', 'N/error', 'N/log', './lib/idwht_constants', './lib/idwht_regi
                         const status = String(context.newRecord.getValue({ fieldId: C.BODY.PAY_STATUS }) || '');
                         if (status.indexOf(payment.STATUS.ERROR) !== 0 && status.indexOf(payment.STATUS.PENDING) !== 0) { return; }
                     } else {
-                        payment.reversePayment(id);
+                        payment.reversePayment(id, payType);
                     }
                 } else if (context.type !== E.CREATE) {
                     return;
                 }
-                const result = payment.processPayment(id);
+                const result = payment.processPayment(id, payType);
                 if (!result.complete) { queueBackground(); }
             } catch (e) {
                 // Never block the payment itself; leave a visible status. Fix the cause and re-save the payment.
                 log.error({ title: `IDWHT payment ${id}`, details: e.message });
                 if (context.type !== E.DELETE) {
                     try {
-                        payment.setStatus(id, payment.STATUS.ERROR, e.message);
+                        payment.setStatus(id, payment.STATUS.ERROR, e.message, payType);
                     } catch (ignore) { /* status is informative only */ }
                 }
             }

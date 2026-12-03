@@ -17,7 +17,7 @@
   <bodyjournal>F</bodyjournal>
   <bodypurchase>F</bodypurchase>
   <bodysale>F</bodysale>
-  <bodyvendorpayment>F</bodyvendorpayment>
+  <bodyvendorpayment>T</bodyvendorpayment>
   <showinlist>T</showinlist>
   <subtab>[scriptid=custtab_idwht_txn]</subtab>
 </transactionbodycustomfield>

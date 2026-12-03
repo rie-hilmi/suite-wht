@@ -1,12 +1,12 @@
 <transactioncolumncustomfield scriptid="custcol_idwht_rate">
   <applyformatting>F</applyformatting>
   <defaultchecked>F</defaultchecked>
-  <description></description>
-  <displaytype>DISABLED</displaytype>
+  <description>Defaults from the WHT Tax Code and can be overridden. Nominal rate on the DPP; the no-NPWP surcharge and facility certificates are applied on top when the transaction is saved. Not used by progressive codes.</description>
+  <displaytype>NORMAL</displaytype>
   <encryptatrest>F</encryptatrest>
   <fieldtype>PERCENT</fieldtype>
   <globalsearch>F</globalsearch>
-  <help></help>
+  <help>Defaults from the WHT Tax Code and can be overridden. Nominal rate on the DPP; the no-NPWP surcharge and facility certificates are applied on top when the transaction is saved. Not used by progressive codes.</help>
   <isformula>F</isformula>
   <ismandatory>F</ismandatory>
   <isparent>F</isparent>

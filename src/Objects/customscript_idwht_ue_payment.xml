@@ -1,7 +1,7 @@
 <usereventscript scriptid="customscript_idwht_ue_payment">
-  <description>Payment tax point: records PPh withheld by customers when they pay net of tax.</description>
+  <description>Payment tax point: posts WHT on bill payments (purchases on payment basis) and records PPh withheld by customers on customer payments.</description>
   <isinactive>F</isinactive>
-  <name>IDWHT Customer Payment Withholding (UE)</name>
+  <name>IDWHT Payment Withholding (UE)</name>
   <notifyadmins>F</notifyadmins>
   <notifyowner>T</notifyowner>
   <scriptfile>[/SuiteScripts/id_wht/idwht_ue_payment.js]</scriptfile>
@@ -10,6 +10,13 @@
       <isdeployed>T</isdeployed>
       <loglevel>AUDIT</loglevel>
       <recordtype>CUSTOMERPAYMENT</recordtype>
+      <status>RELEASED</status>
+      <allroles>T</allroles>
+    </scriptdeployment>
+    <scriptdeployment scriptid="customdeploy_idwht_ue_vendorpayment">
+      <isdeployed>T</isdeployed>
+      <loglevel>AUDIT</loglevel>
+      <recordtype>VENDORPAYMENT</recordtype>
       <status>RELEASED</status>
       <allroles>T</allroles>
     </scriptdeployment>

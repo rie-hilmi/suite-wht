@@ -11,15 +11,19 @@
  *  - Facilities: SKB (exemption letter -> 0 but reported), tax treaty / SKD (reduced rate, PPh 26),
  *    DTP (borne by government -> reported but not deducted), PP 55/2022 (caller swaps to the 0.5% final code).
  *  - Gross-up (PPh ditanggung pemberi penghasilan): tax computed on net + tax.
- *  - Reporting amounts in Rupiah, converted at the Ministry of Finance rate (Kurs Pajak / KMK),
- *    with configurable rounding of the tax (default: round down to whole Rupiah).
+ *  - Reporting amounts in Rupiah, converted at the Ministry of Finance rate (Kurs Pajak / KMK).
+ *  - Configurable rounding of the tax amount: method (No Rounding, Round-Up, Round-Down, Round-Off) and
+ *    precision (step), e.g. 1 = whole Rupiah, 10 = tens, 0.01 = cents. Default: Round-Up to 1.
  *
  * @NApiVersion 2.1
  * @NModuleScope SameAccount
  */
 define([], () => {
 
-    const ROUNDING = Object.freeze({ DOWN: 'DOWN', HALF_UP: 'HALF_UP', UP: 'UP' });
+    /** NONE = no rounding, UP = away from zero, DOWN = toward zero, HALF_UP = Round-Off (half away from zero). */
+    const ROUNDING = Object.freeze({ NONE: 'NONE', DOWN: 'DOWN', HALF_UP: 'HALF_UP', UP: 'UP' });
+    const DEFAULT_ROUNDING = ROUNDING.UP;
+    const DEFAULT_PRECISION = 1;
     const METHOD = Object.freeze({ FLAT: 'FLAT', PROGRESSIVE: 'PROGRESSIVE' });
     const FACILITY = Object.freeze({ NONE: 'NONE', SKB: 'SKB', PP55: 'PP55', TREATY: 'TREATY', DTP: 'DTP' });
 
@@ -63,6 +67,46 @@ define([], () => {
         }
         const out = (sign * r) / factor;
         return out === 0 ? 0 : out; // avoid -0
+    };
+
+    /** Number of decimals of a step such as 10, 1, 0.5 or 0.01. */
+    const decimalsOf = (step) => {
+        const s = String(step);
+        const exp = s.indexOf('e-');
+        if (exp >= 0) {
+            const mantissa = s.slice(0, exp);
+            const dot = mantissa.indexOf('.');
+            return parseInt(s.slice(exp + 2), 10) + (dot < 0 ? 0 : mantissa.length - dot - 1);
+        }
+        const dot = s.indexOf('.');
+        return dot < 0 ? 0 : s.length - dot - 1;
+    };
+
+    /**
+     * Rounds a value to a multiple of `precision` (the rounding step).
+     *   roundTo(1.1, UP, 1)        = 2         roundTo(111.12, UP, 10)     = 120
+     *   roundTo(111.12, DOWN, 10)  = 110       roundTo(111.123, UP, 0.01)  = 111.13
+     *   roundTo(111.125, HALF_UP, 0.01) = 111.13 (Round-Off)
+     * Symmetric around zero (credits mirror debits). NONE returns the value unchanged.
+     * @param {number} value
+     * @param {string} mode       ROUNDING.*
+     * @param {number} [precision=1] positive step
+     */
+    const roundTo = (value, mode, precision) => {
+        const v = toNumber(value);
+        if (mode === ROUNDING.NONE) { return v; }
+        const step = toNumber(precision) > 0 ? toNumber(precision) : DEFAULT_PRECISION;
+        const sign = v < 0 ? -1 : 1;
+        // 15 significant digits removes binary noise (111.125 / 0.01 = 11112.499999999998).
+        const q = Number((Math.abs(v) / step).toPrecision(15));
+        let n;
+        switch (mode) {
+            case ROUNDING.DOWN: n = Math.floor(q); break;
+            case ROUNDING.UP: n = Math.ceil(q); break;
+            default: n = Math.floor(q + 0.5);
+        }
+        const out = Number((sign * n * step).toFixed(Math.min(20, decimalsOf(step))));
+        return out === 0 ? 0 : out;
     };
 
     /**
@@ -154,8 +198,15 @@ define([], () => {
      * @param {string} [p.facility=NONE]    FACILITY.*
      * @param {number} [p.facilityRate]     Treaty rate in percent of gross (TREATY only).
      * @param {boolean} [p.grossUp=false]   Tax borne by payer.
-     * @param {string} [p.rounding=DOWN]    Rounding mode for the Rupiah tax amount.
+     * @param {string} [p.rounding=UP]      Rounding method for the tax amount (ROUNDING.*).
+     * @param {number} [p.roundingPrecision=1] Rounding step for the tax amount (e.g. 1, 10, 0.01).
      * @returns {Object} result
+     *
+     * Rounding: the Rupiah tax is rounded with the configured method and precision. On IDR transactions that
+     * amount is also the posted amount; if the currency has fewer decimals than the precision, it is rounded
+     * again to the currency's decimals with the same method (Round-Off when No Rounding is selected).
+     * On foreign-currency transactions the posted amount is rounded half up to the currency's decimals; the
+     * configured method and precision apply to the Rupiah amount reported.
      */
     const computeCode = (p) => {
         const isIdr = !!p.isIdr;
@@ -165,7 +216,12 @@ define([], () => {
         }
         const txnDecimals = p.txnDecimals === undefined || p.txnDecimals === null
             ? (isIdr ? 0 : 2) : toNumber(p.txnDecimals);
-        const rounding = p.rounding || ROUNDING.DOWN;
+        const rounding = p.rounding || DEFAULT_ROUNDING;
+        const precision = toNumber(p.roundingPrecision) > 0 ? toNumber(p.roundingPrecision) : DEFAULT_PRECISION;
+        /** Configured rounding of a tax amount in Rupiah. NONE keeps 2 decimals (sub-Rupiah is not reportable). */
+        const roundTax = (v) => (rounding === ROUNDING.NONE ? round(v, 2, ROUNDING.HALF_UP) : roundTo(v, rounding, precision));
+        /** Fits an amount to the transaction currency's decimals without changing it when it already fits. */
+        const toCurrency = (v) => round(v, txnDecimals, rounding === ROUNDING.NONE ? ROUNDING.HALF_UP : rounding);
         const facility = p.facility || FACILITY.NONE;
         let method = p.method || METHOD.FLAT;
         let rate = toNumber(p.rate);
@@ -187,18 +243,22 @@ define([], () => {
 
         /** Tax for a given gross base in transaction currency. */
         const taxFor = (baseTxn) => {
-            const baseIdr = round(baseTxn * kurs, 0, ROUNDING.HALF_UP);
-            const dppIdr = round(baseIdr * dppPercent / 100, 0, ROUNDING.HALF_UP);
+            // Exact (unrounded) Rupiah base: the tax is computed on it so that 2-decimal IDR ledgers are exact;
+            // the reported gross / DPP are whole Rupiah.
+            const baseIdrExact = isIdr ? baseTxn : baseTxn * kurs;
+            const dppIdrExact = baseIdrExact * dppPercent / 100;
+            const baseIdr = round(baseIdrExact, 0, ROUNDING.HALF_UP);
+            const dppIdr = round(dppIdrExact, 0, ROUNDING.HALF_UP);
             let whtIdr;
             let whtTxn;
             if (method === METHOD.PROGRESSIVE) {
-                whtIdr = round(progressiveTax(dppIdr, p.brackets) * surchargeFactor, 0, rounding);
-                whtTxn = isIdr ? whtIdr : round(whtIdr / kurs, txnDecimals, ROUNDING.HALF_UP);
+                whtIdr = roundTax(progressiveTax(dppIdrExact, p.brackets) * surchargeFactor);
+                whtTxn = isIdr ? toCurrency(whtIdr) : round(whtIdr / kurs, txnDecimals, ROUNDING.HALF_UP);
             } else {
                 const factor = rate / 100 * surchargeFactor;
-                whtIdr = round(dppIdr * factor, 0, rounding);
+                whtIdr = roundTax(dppIdrExact * factor);
                 whtTxn = isIdr
-                    ? whtIdr
+                    ? toCurrency(whtIdr)
                     : round(round(baseTxn * dppPercent / 100, txnDecimals, ROUNDING.HALF_UP) * factor, txnDecimals, ROUNDING.HALF_UP);
             }
             return { baseIdr, dppIdr, whtIdr, whtTxn };
@@ -272,7 +332,7 @@ define([], () => {
     };
 
     return {
-        ROUNDING, METHOD, FACILITY, ARTICLE_17_BRACKETS,
-        round, toNumber, parseBrackets, progressiveTax, allocate, computeCode
+        ROUNDING, DEFAULT_ROUNDING, DEFAULT_PRECISION, METHOD, FACILITY, ARTICLE_17_BRACKETS,
+        round, roundTo, toNumber, parseBrackets, progressiveTax, allocate, computeCode
     };
 });

@@ -1,16 +1,18 @@
-<transactioncolumncustomfield scriptid="custcol_idwht_apply">
+<transactioncolumncustomfield scriptid="custcol_idwht_type">
   <applyformatting>F</applyformatting>
   <defaultchecked>F</defaultchecked>
-  <description></description>
+  <description>Withholding tax type of this line, e.g. PPh 23 or PPh 4(2). Select it first: the WHT Tax Code list is filtered by it.</description>
   <displaytype>NORMAL</displaytype>
   <encryptatrest>F</encryptatrest>
-  <fieldtype>CHECKBOX</fieldtype>
+  <fieldtype>SELECT</fieldtype>
   <globalsearch>F</globalsearch>
-  <help></help>
+  <help>Withholding tax type of this line, e.g. PPh 23 or PPh 4(2). Select it first: the WHT Tax Code list is filtered by it.</help>
   <isformula>F</isformula>
   <ismandatory>F</ismandatory>
   <isparent>F</isparent>
-  <label>Apply WHT</label>
+  <label>WHT Tax Type</label>
+  <onparentdelete>NO_ACTION</onparentdelete>
+  <selectrecordtype>[scriptid=customrecord_idwht_type]</selectrecordtype>
   <storevalue>T</storevalue>
   <colexpense>T</colexpense>
   <colexpensereport>T</colexpensereport>

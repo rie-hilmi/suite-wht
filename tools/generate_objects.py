@@ -64,13 +64,14 @@ LISTS = [
         ('val_idwht_avail_both', 'Purchases and Sales'),
     ]),
     ('customlist_idwht_taxpoint', 'IDWHT Tax Point', [
-        ('val_idwht_tp_accrual', 'Accrual (on invoice)'),
-        ('val_idwht_tp_payment', 'Payment (on customer payment)'),
+        ('val_idwht_tp_accrual', 'Accrual (on bill / invoice)'),
+        ('val_idwht_tp_payment', 'Payment (on bill payment / customer payment)'),
     ]),
     ('customlist_idwht_rounding', 'IDWHT Rounding', [
-        ('val_idwht_round_down', 'Round Down to Whole Rupiah'),
-        ('val_idwht_round_halfup', 'Round Half Up to Whole Rupiah'),
-        ('val_idwht_round_up', 'Round Up to Whole Rupiah'),
+        ('val_idwht_round_none', 'No Rounding'),
+        ('val_idwht_round_up', 'Round-Up'),
+        ('val_idwht_round_down', 'Round-Down'),
+        ('val_idwht_round_halfup', 'Round-Off'),
     ]),
     ('customlist_idwht_facility', 'IDWHT Tax Facility', [
         ('val_idwht_fac_none', 'None'),
@@ -149,10 +150,31 @@ def gen_listvalues_js():
 # Field helpers
 # ---------------------------------------------------------------------------------------------
 def F(scriptid, label, fieldtype, select=None, mandatory=False, display='NORMAL', help_text='',
-      default_checked=False, showinlist=True, maxlength=None):
+      default_checked=False, showinlist=True, maxlength=None, compare_filter=None):
     return dict(scriptid=scriptid, label=label, fieldtype=fieldtype, select=select, mandatory=mandatory,
                 display=display, help=help_text, default_checked=default_checked, showinlist=showinlist,
-                maxlength=maxlength)
+                maxlength=maxlength, compare_filter=compare_filter)
+
+
+def field_filters(f, indent):
+    """'Filter Using' on a select field: (field on the selected record, field on this record it must equal)."""
+    if not f.get('compare_filter'):
+        return ''
+    target, compare = f['compare_filter']
+    pad = ' ' * indent
+    return f'''
+{pad}<customfieldfilters>
+{pad}  <customfieldfilter>
+{pad}    <fldcomparefield>{compare}</fldcomparefield>
+{pad}    <fldfilter>{target}</fldfilter>
+{pad}    <fldfilterchecked></fldfilterchecked>
+{pad}    <fldfiltercomparetype>EQ</fldfiltercomparetype>
+{pad}    <fldfilternotnull>F</fldfilternotnull>
+{pad}    <fldfilternull>F</fldfilternull>
+{pad}    <fldfiltersel></fldfiltersel>
+{pad}    <fldfilterval></fldfilterval>
+{pad}  </customfieldfilter>
+{pad}</customfieldfilters>'''
 
 
 def common_field_body(f, indent):
@@ -189,11 +211,14 @@ RECORDS = [
     ('customrecord_idwht_setup', 'IDWHT Setup', 'One record per subsidiary: enables Indonesian withholding tax and holds the withholder (pemotong) identity.', [
         F('custrecord_idwht_set_subsidiary', 'Subsidiary', 'SELECT', SUBSIDIARY, mandatory=True),
         F('custrecord_idwht_set_enabled', 'Enable Withholding Tax', 'CHECKBOX', default_checked=True),
+        F('custrecord_idwht_set_purch_tp', 'Tax Point for Purchases', 'SELECT', L('customlist_idwht_taxpoint'),
+          help_text='Accrual (default): WHT is posted on the bill. Payment: the bill only calculates the WHT; it is posted when the bill is paid (bill payment creates a WHT settlement bill credit applied to the bill) and the payment date is the tax point. Cash purchases and expense reports are always on accrual (payment and accrual coincide).'),
         F('custrecord_idwht_set_sales_tp', 'Tax Point for Withholding by Customers', 'SELECT', L('customlist_idwht_taxpoint'),
-          help_text='When to recognise PPh withheld by customers (prepaid tax). Purchases are always on accrual, as required by the Income Tax Law (tax due at the earlier of payment, accrual or due date).'),
-        F('custrecord_idwht_set_autoapply', 'Auto-Apply Default Codes', 'CHECKBOX', default_checked=True,
-          help_text='Default WHT codes from item, account, transaction or entity onto eligible lines when Apply Withholding Tax is checked.'),
-        F('custrecord_idwht_set_rounding', 'Rupiah Rounding', 'SELECT', L('customlist_idwht_rounding')),
+          help_text='When to recognise PPh withheld by customers (prepaid tax): on the invoice (accrual) or on the customer payment.'),
+        F('custrecord_idwht_set_rounding', 'WHT Rounding Method', 'SELECT', L('customlist_idwht_rounding'),
+          help_text='Rounding of the withholding tax amount: No Rounding, Round-Up (2.3 and 2.7 become 3), Round-Down or Round-Off (half up). Blank = Round-Up.'),
+        F('custrecord_idwht_set_round_prec', 'WHT Rounding Precision', 'FLOAT',
+          help_text='Step the WHT amount is rounded to: 1 = whole Rupiah, 10 = tens, 0.01 = cents. Example with Round-Up: precision 10 turns 111.12 into 120; precision 0.01 turns 111.123 into 111.13. Blank = 1.'),
         F('custrecord_idwht_set_req_kurs', 'Require Kurs Pajak for Foreign Currency', 'CHECKBOX', default_checked=True,
           help_text='Block saving foreign-currency transactions with WHT when no Ministry of Finance rate (KMK) covers the tax point date.'),
         F('custrecord_idwht_set_lock', 'Lock Reported Transactions', 'CHECKBOX', default_checked=True,
@@ -226,6 +251,11 @@ RECORDS = [
         F('custrecord_idwht_type_collect', 'Collection on Sales (Pemungutan)', 'CHECKBOX',
           help_text='Tax is added to our sales invoice and owed by us (e.g. PPh 22 collected by designated industries) instead of being withheld by the customer.'),
     ]),
+    ('customrecord_idwht_kop', 'IDWHT Kode Objek Pajak', 'Tax object codes (Kode Objek Pajak) as published in Coretax. Name = the KOP code, e.g. 24-104-01.', [
+        F('custrecord_idwht_kop_desc', 'Description (Uraian Objek Pajak)', 'TEXTAREA'),
+        F('custrecord_idwht_kop_article', 'Tax Article', 'SELECT', L('customlist_idwht_article')),
+        F('custrecord_idwht_kop_form', 'Withholding Slip Form', 'SELECT', L('customlist_idwht_form')),
+    ]),
     ('customrecord_idwht_code', 'IDWHT Tax Code', 'Withholding tax code: rate, tax base and tax object code (Kode Objek Pajak).', [
         F('custrecord_idwht_code_type', 'Tax Type', 'SELECT', ref('customrecord_idwht_type'), mandatory=True),
         F('custrecord_idwht_code_desc', 'Description', 'TEXTAREA', showinlist=False),
@@ -234,8 +264,8 @@ RECORDS = [
         F('custrecord_idwht_code_method', 'Calculation Method', 'SELECT', L('customlist_idwht_method'), mandatory=True),
         F('custrecord_idwht_code_brackets', 'Progressive Brackets (JSON)', 'TEXTAREA', showinlist=False,
           help_text='Optional override of the Article 17(1)(a) brackets, e.g. [{"upTo":60000000,"rate":5},{"upTo":null,"rate":35}]. Blank = UU HPP brackets.'),
-        F('custrecord_idwht_code_kop', 'Tax Object Code (KOP)', 'TEXT', maxlength=20,
-          help_text='Kode Objek Pajak as listed in Coretax, e.g. 24-xxx-xx. Required for e-filing.'),
+        F('custrecord_idwht_code_kopref', 'Kode Objek Pajak (KOP)', 'SELECT', ref('customrecord_idwht_kop'),
+          help_text='Tax object (Kode Objek Pajak) this code withholds on, from the IDWHT Kode Objek Pajak list. Reported on the bukti potong and required for e-filing.'),
         F('custrecord_idwht_code_kjs', 'Deposit Type Code (KJS)', 'TEXT', maxlength=3),
         F('custrecord_idwht_code_avail', 'Available On', 'SELECT', L('customlist_idwht_avail'), mandatory=True),
         F('custrecord_idwht_code_from', 'Effective From', 'DATE'),
@@ -377,47 +407,52 @@ def gen_subtabs():
 
 CODE_REF = ref('customrecord_idwht_code')
 
-# (field, purchase, sale, customerpayment, expensereport)
+# field -> applies to (P = purchase, S = sale, CP = customer payment, VP = vendor payment, ER = expense report, J = journal)
 BODY_FIELDS = [
-    (F('custbody_idwht_apply', 'Apply Withholding Tax', 'CHECKBOX'), True, True, False, True),
-    (F('custbody_idwht_code', 'Default WHT Code', 'SELECT', CODE_REF,
-       help_text='Applied to eligible lines without a code from the item or account.'), True, True, False, True),
     (F('custbody_idwht_tp_date', 'WHT Tax Point Date', 'DATE',
-       help_text='Date the tax became due (earlier of accrual, payment or due date). Defaults to the transaction date and determines the tax period (masa pajak).'), True, True, False, False),
-    (F('custbody_idwht_grossup', 'WHT Borne by Payer (Gross-Up)', 'CHECKBOX'), True, False, False, True),
-    (F('custbody_idwht_doc_type', 'WHT Reference Document Type', 'SELECT', L('customlist_idwht_doctype')), True, True, False, True),
+       help_text='Date the tax became due (earlier of accrual, payment or due date). Defaults to the transaction date and determines the tax period (masa pajak). Ignored when the tax point is on payment.'), 'P S'),
+    (F('custbody_idwht_grossup', 'WHT Borne by Payer (Gross-Up)', 'CHECKBOX'), 'P ER'),
+    (F('custbody_idwht_doc_type', 'WHT Reference Document Type', 'SELECT', L('customlist_idwht_doctype')), 'P S ER'),
     (F('custbody_idwht_doc_number', 'WHT Reference Document Number', 'TEXT',
-       help_text='Number of the underlying document reported on the withholding slip. Defaults to the reference/document number.'), True, True, False, False),
-    (F('custbody_idwht_total', 'Total Withholding Tax', 'CURRENCY', display='INLINE'), True, True, False, True),
-    (F('custbody_idwht_messages', 'WHT Messages', 'TEXTAREA', display='INLINE'), True, True, False, True),
-    (F('custbody_idwht_summary', 'WHT Calculation Summary', 'CLOBTEXT', display='HIDDEN', showinlist=False), True, True, False, True),
-    (F('custbody_idwht_is_credit', 'WHT Settlement Credit', 'CHECKBOX', display='INLINE'), False, True, False, False),
-    (F('custbody_idwht_src_payment', 'WHT Source Payment', 'SELECT', TRANSACTION, display='INLINE'), False, True, False, False),
-    (F('custbody_idwht_pay_status', 'WHT Processing Status', 'TEXT', display='INLINE'), False, False, True, False),
+       help_text='Number of the underlying document reported on the withholding slip. Defaults to the reference/document number.'), 'P S'),
+    (F('custbody_idwht_total', 'Total Withholding Tax', 'CURRENCY', display='INLINE'), 'P S ER'),
+    (F('custbody_idwht_messages', 'WHT Messages', 'TEXTAREA', display='INLINE'), 'P S ER'),
+    (F('custbody_idwht_summary', 'WHT Calculation Summary', 'CLOBTEXT', display='HIDDEN', showinlist=False), 'P S ER'),
+    (F('custbody_idwht_is_credit', 'WHT Settlement Credit', 'CHECKBOX', display='INLINE'), 'P S J'),
+    (F('custbody_idwht_src_payment', 'WHT Source Payment', 'SELECT', TRANSACTION, display='INLINE'), 'P S J'),
+    (F('custbody_idwht_pay_status', 'WHT Processing Status', 'TEXT', display='INLINE'), 'CP VP'),
 ]
 
 
 def gen_body_fields():
-    for f, purchase, sale, custpay, exprep in BODY_FIELDS:
+    for f, applies in BODY_FIELDS:
+        a = applies.split()
+        yn = lambda k: 'T' if k in a else 'F'  # noqa: E731
         write(f['scriptid'], f'''
 <transactionbodycustomfield scriptid="{f['scriptid']}">
 {common_field_body(f, 2)}
-  <bodycustomerpayment>{'T' if custpay else 'F'}</bodycustomerpayment>
-  <bodyexpensereport>{'T' if exprep else 'F'}</bodyexpensereport>
-  <bodyjournal>F</bodyjournal>
-  <bodypurchase>{'T' if purchase else 'F'}</bodypurchase>
-  <bodysale>{'T' if sale else 'F'}</bodysale>
-  <bodyvendorpayment>F</bodyvendorpayment>
+  <bodycustomerpayment>{yn('CP')}</bodycustomerpayment>
+  <bodyexpensereport>{yn('ER')}</bodyexpensereport>
+  <bodyjournal>{yn('J')}</bodyjournal>
+  <bodypurchase>{yn('P')}</bodypurchase>
+  <bodysale>{yn('S')}</bodysale>
+  <bodyvendorpayment>{yn('VP')}</bodyvendorpayment>
   <showinlist>{'T' if f['showinlist'] else 'F'}</showinlist>
   <subtab>{ref('custtab_idwht_txn')}</subtab>
 </transactionbodycustomfield>''')
 
 
 COLUMN_FIELDS = [
-    F('custcol_idwht_apply', 'Apply WHT', 'CHECKBOX'),
-    F('custcol_idwht_code', 'WHT Code', 'SELECT', CODE_REF),
+    # WHT is entered per line: Tax Type -> Tax Code (filtered by the type) -> Rate (defaulted, overridable).
+    # A line is subject to WHT exactly when it has a WHT Tax Code.
+    F('custcol_idwht_type', 'WHT Tax Type', 'SELECT', ref('customrecord_idwht_type'),
+      help_text='Withholding tax type of this line, e.g. PPh 23 or PPh 4(2). Select it first: the WHT Tax Code list is filtered by it.'),
+    F('custcol_idwht_code', 'WHT Tax Code', 'SELECT', CODE_REF,
+      help_text='Withholding tax code (tax object) of this line. Leave blank when the line is not subject to withholding.',
+      compare_filter=('[scriptid=customrecord_idwht_code.custrecord_idwht_code_type]', '[scriptid=custcol_idwht_type]')),
+    F('custcol_idwht_rate', 'WHT Rate', 'PERCENT',
+      help_text='Defaults from the WHT Tax Code and can be overridden. Nominal rate on the DPP; the no-NPWP surcharge and facility certificates are applied on top when the transaction is saved. Not used by progressive codes.'),
     F('custcol_idwht_base', 'WHT Base Amount', 'CURRENCY', display='DISABLED'),
-    F('custcol_idwht_rate', 'WHT Rate', 'PERCENT', display='DISABLED'),
     F('custcol_idwht_amount', 'WHT Amount', 'CURRENCY', display='DISABLED'),
     F('custcol_idwht_line', 'WHT Generated Line', 'CHECKBOX', display='DISABLED'),
 ]
@@ -442,7 +477,7 @@ def gen_column_fields():
   <colpurchase>{o}</colpurchase>
   <colsale>{o}</colsale>
   <colprintflag>F</colprintflag>
-  <showinlist>F</showinlist>
+  <showinlist>F</showinlist>{field_filters(f, 2)}
 </transactioncolumncustomfield>''')
 
 
@@ -543,10 +578,10 @@ def gen_scripts():
 </usereventscript>''')
 
     write('customscript_idwht_ue_payment', f'''
-{script_header('usereventscript', 'customscript_idwht_ue_payment', 'IDWHT Customer Payment Withholding (UE)', 'idwht_ue_payment.js',
-               'Payment tax point: records PPh withheld by customers when they pay net of tax.')}
+{script_header('usereventscript', 'customscript_idwht_ue_payment', 'IDWHT Payment Withholding (UE)', 'idwht_ue_payment.js',
+               'Payment tax point: posts WHT on bill payments (purchases on payment basis) and records PPh withheld by customers on customer payments.')}
   <scriptdeployments>
-{deployments('idwht_ue', ['CUSTOMERPAYMENT'], ue_extra)}
+{deployments('idwht_ue', ['CUSTOMERPAYMENT', 'VENDORPAYMENT'], ue_extra)}
   </scriptdeployments>
 </usereventscript>''')
 
@@ -568,7 +603,7 @@ def gen_scripts():
 
     write('customscript_idwht_mr_payment', f'''
 {script_header('mapreducescript', 'customscript_idwht_mr_payment', 'IDWHT Pending Payment Processor (MR)', 'idwht_mr_payment.js',
-               'Completes payment-basis WHT processing for customer payments that exceeded user event governance.')}
+               'Completes payment-basis WHT processing for bill and customer payments that exceeded user event governance.')}
   <scriptdeployments>
     <scriptdeployment scriptid="customdeploy_idwht_mr_payment">
       <isdeployed>T</isdeployed>

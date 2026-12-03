@@ -1,7 +1,8 @@
 /**
  * idwht_sl_setup.js
  * Indonesia Withholding Tax - setup check and default data.
- *  - Checks setup per subsidiary (withholder NPWP/NITKU), tax types (accounts, items) and codes (KOP).
+ *  - Checks setup per subsidiary (withholder NPWP/NITKU, tax points, rounding), tax types (accounts, items)
+ *    and codes (Kode Objek Pajak linked from the IDWHT Kode Objek Pajak list).
  *  - Seeds the Indonesian default tax types and codes (idempotent: matched by name, never overwritten).
  *  - Clears the configuration cache after changes.
  *
@@ -105,6 +106,10 @@ define(['N/ui/serverWidget', 'N/ui/message', 'N/search', 'N/record', 'N/log', '.
                 rows.push(row(s.enabled, 'Setup', label, s.enabled ? 'Enabled' : 'Withholding tax is disabled.'));
                 rows.push(row(npwp.valid && s.nitku.length === 22, 'Setup', label,
                     npwp.valid && s.nitku.length === 22 ? `Withholder NPWP ${s.npwp} / NITKU ${s.nitku}` : `Withholder identity: ${npwp.errors.concat(s.nitku.length === 22 ? [] : ['NITKU must be 22 digits.']).join(' ')}`));
+                const roundingLabel = { NONE: 'No Rounding', UP: 'Round-Up', DOWN: 'Round-Down', HALF_UP: 'Round-Off' }[s.rounding] || s.rounding;
+                rows.push(row(true, 'Setup', label,
+                    `Tax point: purchases on ${s.purchaseTaxPoint.toLowerCase()}, withholding by customers on ${s.salesTaxPoint.toLowerCase()}. `
+                    + `WHT rounding: ${roundingLabel}${s.rounding === 'NONE' ? '' : ` to ${s.roundingPrecision}`}.`));
             });
             const categoryAccount = (id) => {
                 try {
@@ -139,7 +144,7 @@ define(['N/ui/serverWidget', 'N/ui/message', 'N/search', 'N/record', 'N/log', '.
             const codes = config.getCodes();
             const noKop = Object.keys(codes).map((id) => codes[id]).filter((c) => !c.kop).map((c) => c.name);
             rows.push(row(!noKop.length, 'Tax Code', `${Object.keys(codes).length} active`,
-                noKop.length ? `Kode Objek Pajak missing on: ${noKop.join(', ')}` : 'All codes have a Kode Objek Pajak'));
+                noKop.length ? `Kode Objek Pajak missing on: ${noKop.join(', ')} (create the KOP under IDWHT Kode Objek Pajak, then select it on the code)` : 'All codes are tagged with a Kode Objek Pajak'));
             const today = config.toIso(new Date());
             let kursCount = 0;
             search.create({

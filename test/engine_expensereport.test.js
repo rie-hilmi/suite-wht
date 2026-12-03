@@ -32,16 +32,19 @@ const VENDORS = {
     v2: { id: 'v2', name: 'Budi (no NPWP)', idType: '', tin: '', nitku: '', tinValid: false, isForeign: false, defaultCode: '', grossUp: false }
 };
 
-function engineWith(overrides) {
+function engineWith(overrides, setupOverrides) {
     const config = Object.assign({
-        getSetup: () => ({ enabled: true, autoApply: true, rounding: 'DOWN', requireKurs: true, salesTaxPoint: 'ACCRUAL', lineTaxCode: '' }),
+        getSetup: () => Object.assign({ enabled: true, rounding: 'DOWN', roundingPrecision: 1, requireKurs: true, purchaseTaxPoint: 'ACCRUAL', salesTaxPoint: 'ACCRUAL', lineTaxCode: '' }, setupOverrides),
         getEntity: (id) => VENDORS[id] || null,
         toIso: (d) => (typeof d === 'string' ? d : iso(d)),
         fromIso: (s) => new Date(`${s}T00:00:00Z`),
         getCurrency: () => ({ iso: 'IDR', precision: 0 }),
         getKurs: () => null,
-        getCode: (id) => ({ c23: { id: 'c23', name: 'PPh23-Jasa', typeId: 't23', method: 'FLAT', rate: 2, dppPercent: 100, kop: '24-104-14', kjs: '104', availability: 'PURCHASE' } }[id]),
-        getType: () => ({ id: 't23', name: 'PPh 23', form: 'BPPU', kap: '411124', surcharge: 100, liabilityAccount: '200', expenseCategory: '7', grossUpExpenseCategory: '8', grossUpAccount: '600' }),
+        getCode: (id) => ({
+            c23: { id: 'c23', name: 'PPh23-Jasa', typeId: 't23', method: 'FLAT', rate: 2, dppPercent: 100, kop: '24-104-14', kjs: '104', availability: 'PURCHASE' },
+            c42: { id: 'c42', name: 'PPh4(2)-Konstruksi', typeId: 't42', method: 'FLAT', rate: 2.65, dppPercent: 100, kop: '28-409-07', kjs: '409', availability: 'PURCHASE' }
+        }[id]),
+        getType: (id) => (id === 't42' ? { id: 't42', name: 'PPh 4(2)', form: 'BPPU', kap: '411128', surcharge: 0, liabilityAccount: '201', expenseCategory: '9', grossUpExpenseCategory: '8', grossUpAccount: '600' } : { id: 't23', name: 'PPh 23', form: 'BPPU', kap: '411124', surcharge: 100, liabilityAccount: '200', expenseCategory: '7', grossUpExpenseCategory: '8', grossUpAccount: '600' }),
         findCertificate: () => null,
         getItemDefaults: () => ({}),
         getAccountDefaults: () => ({})
@@ -55,12 +58,12 @@ function engineWith(overrides) {
 test('expense report: per-line vendor, expense date as tax point, category posting lines', () => {
     const engine = engineWith();
     const rec = mockRecord('expensereport', {
-        subsidiary: '1', entity: 'emp1', trandate: '2026-11-30', [C.BODY.APPLY]: true, expensereportcurrency: '1'
+        subsidiary: '1', entity: 'emp1', trandate: '2026-11-30', expensereportcurrency: '1'
     }, {
         expense: [
-            { category: '3', amount: 10000000, expensedate: '2026-11-10', refnumber: 'INV-01', [C.COL.COUNTERPARTY]: 'v1' },
-            { category: '3', amount: 5000000, expensedate: '2026-11-10', refnumber: 'INV-02', [C.COL.COUNTERPARTY]: 'v1' },
-            { category: '4', amount: 1000000, expensedate: '2026-11-12', refnumber: 'KW-9', [C.COL.COUNTERPARTY]: 'v2', [C.COL.APPLY]: true, [C.COL.CODE]: 'c23' },
+            { category: '3', amount: 10000000, expensedate: '2026-11-10', refnumber: 'INV-01', [C.COL.COUNTERPARTY]: 'v1', [C.COL.CODE]: 'c23' },
+            { category: '3', amount: 5000000, expensedate: '2026-11-10', refnumber: 'INV-02', [C.COL.COUNTERPARTY]: 'v1', [C.COL.CODE]: 'c23' },
+            { category: '4', amount: 1000000, expensedate: '2026-11-12', refnumber: 'KW-9', [C.COL.COUNTERPARTY]: 'v2', [C.COL.CODE]: 'c23' },
             { category: '5', amount: 250000, expensedate: '2026-11-12' } // meal, no counterparty: untouched
         ]
     });
@@ -85,7 +88,7 @@ test('expense report: per-line vendor, expense date as tax point, category posti
     assert.equal(generated[0].amount, -300000);
     assert.equal(generated[0][C.COL.COUNTERPARTY], 'v1');
     assert.equal(iso(generated[0].expensedate), '2026-11-10');
-    assert.equal(rec.lines.expense[3][C.COL.APPLY], undefined);
+    assert.equal(rec.lines.expense[3][C.COL.CODE], undefined);
 
     // Re-save is idempotent: generated lines are rebuilt, not duplicated.
     const s2 = engine.process({ rec, recordType: 'expensereport' });
@@ -96,9 +99,9 @@ test('expense report: per-line vendor, expense date as tax point, category posti
 test('expense report: gross-up adds the gross-up category line', () => {
     const engine = engineWith();
     const rec = mockRecord('expensereport', {
-        subsidiary: '1', trandate: '2026-11-30', [C.BODY.APPLY]: true, [C.BODY.GROSSUP]: true
+        subsidiary: '1', trandate: '2026-11-30', [C.BODY.GROSSUP]: true
     }, {
-        expense: [{ category: '3', amount: 9800000, expensedate: '2026-11-10', [C.COL.COUNTERPARTY]: 'v1' }]
+        expense: [{ category: '3', amount: 9800000, expensedate: '2026-11-10', [C.COL.COUNTERPARTY]: 'v1', [C.COL.CODE]: 'c23' }]
     });
     const s = engine.process({ rec, recordType: 'expensereport' });
     assert.equal(s.codes[0].base, 10000000);
@@ -107,30 +110,86 @@ test('expense report: gross-up adds the gross-up category line', () => {
     assert.equal(JSON.stringify(gen.map((l) => [l.category, l.amount])), JSON.stringify([['7', -200000], ['8', 200000]]));
 });
 
-test('expense report: Apply WHT without counterparty is rejected', () => {
+test('expense report: WHT without Vendor is rejected', () => {
     const engine = engineWith();
-    const rec = mockRecord('expensereport', { subsidiary: '1', trandate: '2026-11-30', [C.BODY.APPLY]: true }, {
-        expense: [{ category: '3', amount: 1000, expensedate: '2026-11-10', [C.COL.APPLY]: true, [C.COL.CODE]: 'c23' }]
+    const rec = mockRecord('expensereport', { subsidiary: '1', trandate: '2026-11-30' }, {
+        expense: [{ category: '3', amount: 1000, expensedate: '2026-11-10', [C.COL.CODE]: 'c23' }]
     });
     assert.throws(() => engine.process({ rec, recordType: 'expensereport' }), /only be entered on lines with a Vendor/);
 });
 
-test('expense report: WHT code without Vendor is rejected even when Apply Withholding Tax is off', () => {
+test('expense report: WHT Tax Type without Vendor is rejected', () => {
     const engine = engineWith();
-    const rec = mockRecord('expensereport', { subsidiary: '1', trandate: '2026-11-30', [C.BODY.APPLY]: false }, {
-        expense: [{ category: '3', amount: 1000, expensedate: '2026-11-10', [C.COL.CODE]: 'c23' }]
+    const rec = mockRecord('expensereport', { subsidiary: '1', trandate: '2026-11-30' }, {
+        expense: [{ category: '3', amount: 1000, expensedate: '2026-11-10', [C.COL.TYPE]: 't23' }]
     });
     assert.throws(() => engine.process({ rec, recordType: 'expensereport' }), /only be entered on lines with a Vendor/);
 });
 
 test('vendor bill hash is unchanged by the per-code expense report fields', () => {
     const engine = engineWith();
-    const rec = mockRecord('vendorbill', { subsidiary: '1', entity: 'v1', trandate: '2026-11-30', [C.BODY.APPLY]: true, currency: '1' }, {
-        expense: [{ account: '500', amount: 10000000 }]
+    const rec = mockRecord('vendorbill', { subsidiary: '1', entity: 'v1', trandate: '2026-11-30', currency: '1' }, {
+        expense: [{ account: '500', amount: 10000000, [C.COL.CODE]: 'c23' }]
     });
     const s = engine.process({ rec, recordType: 'vendorbill' });
     assert.equal(s.codes[0].wht, 200000);
     assert.equal(s.codes[0].entity, undefined);
     assert.equal(s.entity.id, 'v1');
     assert.equal(rec.lines.expense[1].account, '200');
+});
+
+test('bill: WHT by line only, type defaulted from code, rate defaulted and overridable', () => {
+    const engine = engineWith();
+    const rec = mockRecord('vendorbill', { subsidiary: '1', entity: 'v1', trandate: '2026-11-30', currency: '1' }, {
+        expense: [
+            { account: '500', amount: 10000000, [C.COL.CODE]: 'c23' },                                   // type + rate defaulted
+            { account: '501', amount: 4000000, [C.COL.TYPE]: 't23', [C.COL.CODE]: 'c23', [C.COL.RATE]: 1.5 }, // overridden
+            { account: '502', amount: 2000000, [C.COL.TYPE]: 't42', [C.COL.CODE]: 'c42' },
+            { account: '503', amount: 999 }                                                              // no WHT
+        ]
+    });
+    const s = engine.process({ rec, recordType: 'vendorbill' });
+    const L = rec.lines.expense;
+    assert.equal(L[0][C.COL.TYPE], 't23');
+    assert.equal(L[0][C.COL.RATE], 2);
+    assert.equal(L[1][C.COL.RATE], 1.5);
+    assert.equal(JSON.stringify(s.codes.map((c) => [c.codeId, c.nominalRate, c.base, c.wht, c.rateOverridden])),
+        JSON.stringify([['c23', 2, 10000000, 200000, false], ['c23', 1.5, 4000000, 60000, true], ['c42', 2.65, 2000000, 53000, false]]));
+    assert.equal(L[1][C.COL.AMOUNT], 60000);
+    assert.equal(s.taxPoint, 'ACCRUAL');
+    assert.match(rec.body[C.BODY.MESSAGES], /rate 1.5% entered on the line instead of the code rate 2%/);
+});
+
+test('bill: code of another tax type and type without code are rejected', () => {
+    const engine = engineWith();
+    const mismatch = mockRecord('vendorbill', { subsidiary: '1', entity: 'v1', trandate: '2026-11-30' }, {
+        expense: [{ account: '500', amount: 1000, [C.COL.TYPE]: 't42', [C.COL.CODE]: 'c23' }]
+    });
+    assert.throws(() => engine.process({ rec: mismatch, recordType: 'vendorbill' }), /does not belong to the selected WHT Tax Type/);
+    const noCode = mockRecord('vendorbill', { subsidiary: '1', entity: 'v1', trandate: '2026-11-30' }, {
+        expense: [{ account: '500', amount: 1000, [C.COL.TYPE]: 't23' }]
+    });
+    assert.throws(() => engine.process({ rec: noCode, recordType: 'vendorbill' }), /has a WHT Tax Type but no WHT Tax Code/);
+});
+
+test('bill on payment tax point: calculated, not posted, not registered', () => {
+    const engine = engineWith(null, { purchaseTaxPoint: 'PAYMENT' });
+    const rec = mockRecord('vendorbill', { subsidiary: '1', entity: 'v1', trandate: '2026-11-30' }, {
+        expense: [{ account: '500', amount: 10000000, [C.COL.CODE]: 'c23' }]
+    });
+    const s = engine.process({ rec, recordType: 'vendorbill' });
+    assert.equal(s.taxPoint, 'PAYMENT');
+    assert.equal(s.codes[0].wht, 200000);
+    assert.equal(s.codes[0].posted, false);
+    assert.equal(s.codes[0].register, false);
+    assert.equal(s.codes[0].deductible, true);
+    assert.equal(rec.lines.expense.length, 1); // no generated line
+});
+
+test('bill: rounding method and precision from setup', () => {
+    const engine = engineWith(null, { rounding: 'UP', roundingPrecision: 10 });
+    const rec = mockRecord('vendorbill', { subsidiary: '1', entity: 'v1', trandate: '2026-11-30' }, {
+        expense: [{ account: '500', amount: 5556, [C.COL.CODE]: 'c23' }] // 111.12
+    });
+    assert.equal(engine.process({ rec, recordType: 'vendorbill' }).codes[0].wht, 120);
 });

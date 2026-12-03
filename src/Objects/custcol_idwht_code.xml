@@ -1,16 +1,16 @@
 <transactioncolumncustomfield scriptid="custcol_idwht_code">
   <applyformatting>F</applyformatting>
   <defaultchecked>F</defaultchecked>
-  <description></description>
+  <description>Withholding tax code (tax object) of this line. Leave blank when the line is not subject to withholding.</description>
   <displaytype>NORMAL</displaytype>
   <encryptatrest>F</encryptatrest>
   <fieldtype>SELECT</fieldtype>
   <globalsearch>F</globalsearch>
-  <help></help>
+  <help>Withholding tax code (tax object) of this line. Leave blank when the line is not subject to withholding.</help>
   <isformula>F</isformula>
   <ismandatory>F</ismandatory>
   <isparent>F</isparent>
-  <label>WHT Code</label>
+  <label>WHT Tax Code</label>
   <onparentdelete>NO_ACTION</onparentdelete>
   <selectrecordtype>[scriptid=customrecord_idwht_code]</selectrecordtype>
   <storevalue>T</storevalue>
@@ -21,4 +21,16 @@
   <colsale>T</colsale>
   <colprintflag>F</colprintflag>
   <showinlist>F</showinlist>
+  <customfieldfilters>
+    <customfieldfilter>
+      <fldcomparefield>[scriptid=custcol_idwht_type]</fldcomparefield>
+      <fldfilter>[scriptid=customrecord_idwht_code.custrecord_idwht_code_type]</fldfilter>
+      <fldfilterchecked></fldfilterchecked>
+      <fldfiltercomparetype>EQ</fldfiltercomparetype>
+      <fldfilternotnull>F</fldfilternotnull>
+      <fldfilternull>F</fldfilternull>
+      <fldfiltersel></fldfiltersel>
+      <fldfilterval></fldfilterval>
+    </customfieldfilter>
+  </customfieldfilters>
 </transactioncolumncustomfield>

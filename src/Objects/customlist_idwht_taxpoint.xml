@@ -2,11 +2,11 @@
   <customvalues>
     <customvalue scriptid="val_idwht_tp_accrual">
       <isinactive>F</isinactive>
-      <value>Accrual (on invoice)</value>
+      <value>Accrual (on bill / invoice)</value>
     </customvalue>
     <customvalue scriptid="val_idwht_tp_payment">
       <isinactive>F</isinactive>
-      <value>Payment (on customer payment)</value>
+      <value>Payment (on bill payment / customer payment)</value>
     </customvalue>
   </customvalues>
   <description>Indonesia Withholding Tax (IDWHT). Do not rename values: scripts resolve them by script ID.</description>

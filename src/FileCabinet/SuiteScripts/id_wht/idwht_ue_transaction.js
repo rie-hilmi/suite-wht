@@ -58,6 +58,19 @@ define(['N/runtime', 'N/error', 'N/log', 'N/ui/message', './lib/idwht_constants'
             const summary = engine.process({ rec: newRecord, recordType: newRecord.type });
             if (!summary) { return; }
 
+            if (type === E.EDIT && oldRecord) {
+                const old = engine.readSummary(oldRecord);
+                const oldHash = old ? old.hash : engine.summaryHash({ codes: [] });
+                // Payment tax point: once a payment settled WHT of this document, its WHT basis is fixed.
+                if (oldHash !== summary.hash && old && old.taxPoint === 'PAYMENT'
+                    && register.find(C.REG.SOURCE_TRAN, newRecord.id).some((r) => r.status !== 'CANCELLED')) {
+                    throw error.create({
+                        name: 'IDWHT_SETTLED',
+                        message: 'Withholding tax on this transaction has already been settled by a payment (tax point on payment). Withholding lines, amounts and counterparty cannot be changed; unapply or delete the payment first.',
+                        notifyOff: true
+                    });
+                }
+            }
             if (type === E.EDIT && oldRecord && lockEnabled(newRecord)) {
                 const old = engine.readSummary(oldRecord);
                 const oldHash = old ? old.hash : engine.summaryHash({ codes: [] });

@@ -1,16 +1,20 @@
 <customlist scriptid="customlist_idwht_rounding">
   <customvalues>
-    <customvalue scriptid="val_idwht_round_down">
+    <customvalue scriptid="val_idwht_round_none">
       <isinactive>F</isinactive>
-      <value>Round Down to Whole Rupiah</value>
-    </customvalue>
-    <customvalue scriptid="val_idwht_round_halfup">
-      <isinactive>F</isinactive>
-      <value>Round Half Up to Whole Rupiah</value>
+      <value>No Rounding</value>
     </customvalue>
     <customvalue scriptid="val_idwht_round_up">
       <isinactive>F</isinactive>
-      <value>Round Up to Whole Rupiah</value>
+      <value>Round-Up</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_round_down">
+      <isinactive>F</isinactive>
+      <value>Round-Down</value>
+    </customvalue>
+    <customvalue scriptid="val_idwht_round_halfup">
+      <isinactive>F</isinactive>
+      <value>Round-Off</value>
     </customvalue>
   </customvalues>
   <description>Indonesia Withholding Tax (IDWHT). Do not rename values: scripts resolve them by script ID.</description>
