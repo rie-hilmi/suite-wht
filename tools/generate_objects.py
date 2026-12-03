@@ -453,7 +453,7 @@ RECORDS = [
     ]),
     ('customrecord_idl_service_type', 'IDL Coretax Service Type', 'Coretax XML document type: which transactions, which saved search supplies the values and the XML node layout.', [
         F('custrecord_idl_st_code', 'Code', 'TEXT', mandatory=True, maxlength=10,
-          help_text='Short code used by scripts: FK = Faktur Keluaran, DK = Dokumen Lain Keluaran, DM = Dokumen Lain Masukan, RDK / RDM = Retur Dokumen Lain.'),
+          help_text='Short code used by scripts: FK = Faktur Keluaran, DK = Dokumen Lain Keluaran, DM = Dokumen Lain Masukan, RDM = Retur Dokumen Lain Masukan. (Retur Pajak Keluaran is no longer reported.)'),
         F('custrecord_idl_st_direction', 'Output VAT (Keluaran)', 'CHECKBOX', help_text='Checked = output VAT (sales); unchecked = input VAT (purchases).'),
         F('custrecord_idl_st_trantypes', 'Applicable Transactions', 'TEXT',
           help_text='Comma-separated record types this document type applies to, e.g. invoice,cashsale.'),

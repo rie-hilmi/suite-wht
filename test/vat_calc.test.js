@@ -143,3 +143,11 @@ test('tax code rate that does not match the mapping is flagged', () => {
     const r = V.compute({ lines: [item({ rate: 1000000, amount: 1000000, taxAmount: 120000 })], mappings: { t11: STD }, kmk: 1, vatSide: 'CREDIT' });
     assert.match(r.messages[0], /differs from the Coretax VAT/);
 });
+
+test('bill credit adjusts the input VAT account (credit side), credit memo the output VAT account (debit side)', () => {
+    const lines = [item({ rate: 100, amount: 100, taxAmount: 11 })];
+    const bc = V.compute({ lines, mappings: { t11: STD }, kmk: 14000, vatSide: 'CREDIT', direction: 'INPUT' });
+    assert.equal(bc.accounts[0].account, 'vatIn');
+    const cm = V.compute({ lines, mappings: { t11: STD }, kmk: 14000, vatSide: 'DEBIT', direction: 'OUTPUT' });
+    assert.equal(cm.accounts[0].account, 'vatOut');
+});

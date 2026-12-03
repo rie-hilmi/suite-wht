@@ -126,3 +126,16 @@ test('IDR invoice in an IDR book posts no GL lines', () => {
     assert.equal(rec.body.custbody_idl_gl_lines, '');
     assert.equal(rec.body.custbody_idl_vat_idr, 110000);
 });
+
+test('credit memo: never reported to Coretax (Retur Pajak Keluaran no longer valid) but still adjusted at Kurs KMK', () => {
+    const engine = engineWith();
+    const rec = usdInvoice();
+    rec.type = 'creditmemo';
+    rec.body.custbody_idl_service_type = 'st1';
+    engine.process(rec, { isCreate: true, isUi: true });
+    assert.equal(rec.body.custbody_idl_vat_required, false);
+    assert.equal(rec.body.custbody_idl_service_type, '');
+    assert.equal(rec.body.custbody_idl_vat_idr, 154000);
+    // Return of a sale: VAT debited, posted 165,000 vs 154,000 at KMK -> Cr VAT 11,000 / Dr KMK loss 11,000.
+    deq(JSON.parse(rec.body.custbody_idl_gl_lines).map((l) => [l.account, l.debit, l.credit]), [['vatOut', 0, 11000], ['loss', 11000, 0]]);
+});

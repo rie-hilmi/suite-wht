@@ -105,7 +105,9 @@ Requires the **Custom GL Lines Plug-in** feature (Kurs KMK adjustment).
 1. **IDL Setup** – VAT section: enable VAT, default *Require Coretax Reporting*, WAPU threshold, XML folder,
    **KMK FX Gain / Loss accounts**. Seller NITKU per branch in **IDL Subsidiary Branch (NITKU)**.
 2. **VAT Setup Check Suitelet** → *Create Reference Data*: Kode Transaksi 01-10, the default Coretax XML
-   searches (`customsearch_idl_xml_*`), the service types FK / DK / DM / RDK / RDM and an XML folder.
+   searches (`customsearch_idl_xml_*`), the service types FK / DK / DM / RDM and an XML folder. Credit memos are not
+   reported to Coretax (Retur Pajak Keluaran is no longer valid after January 2026); their VAT is still valued at
+   Kurs KMK and adjusted in the GL.
 3. **IDL VAT Code Mapping** – one per tax code (or tax group) used on sales and purchases: category
    (standard 12% on DPP Nilai Lain 11/12, luxury with PPnBM, exempt, not collected, zero, out of scope),
    PPnBM rate, output / input VAT account (for the Kurs KMK adjustment), optional default Kode Transaksi.

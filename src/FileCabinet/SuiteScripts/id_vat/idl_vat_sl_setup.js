@@ -138,7 +138,7 @@ define(['N/ui/serverWidget', 'N/search', 'N/record', 'N/runtime', 'N/redirect', 
             html += `<tr><td style="padding:2px 8px;color:${c.ok ? '#070' : '#b00'}">${c.ok ? 'OK' : 'MISSING'}</td><td>${c.text}</td></tr>`;
         });
         html += '</table><p>"Create Reference Data" adds Kode Transaksi 01-10, the default Coretax XML searches, the service types '
-            + 'FK / DK / DM / RDK / RDM and an XML folder. Existing records are not changed. Check the DM, RDK and RDM node names '
+            + 'FK / DK / DM / RDM and an XML folder. Existing records are not changed. Check the DM and RDM node names '
             + 'against the Coretax import templates.</p>';
         form.addField({ id: 'custpage_report', type: ui.FieldType.INLINEHTML, label: 'Report' }).defaultValue = html;
         form.addSubmitButton({ label: 'Create Reference Data' });

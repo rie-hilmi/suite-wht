@@ -109,13 +109,17 @@ define(['N/error', './idl_vat_constants', './idl_vat_config', './idl_vat_calc', 
         const trandate = rec.getValue('trandate');
 
         // ---- 1. defaults that do not depend on amounts
-        if (ctx.isCreate && !ctx.isUi && txn.direction === 'OUTPUT' && !rec.getValue(B.REQUIRED)) {
+        if (txn.reportable === false) {
+            // No Coretax document for this transaction type: never flag it for reporting.
+            rec.setValue({ fieldId: B.REQUIRED, value: false });
+            rec.setValue({ fieldId: B.SERVICE_TYPE, value: '' });
+        } else if (ctx.isCreate && !ctx.isUi && txn.direction === 'OUTPUT' && !rec.getValue(B.REQUIRED)) {
             rec.setValue({ fieldId: B.REQUIRED, value: !!(setup.defaultRequired && (!cp || cp.vatRequired)) });
         }
         const required = !!rec.getValue(B.REQUIRED) && !txn.preview;
         if (!rec.getValue(B.TAXPOINT_DATE) && trandate) { rec.setValue({ fieldId: B.TAXPOINT_DATE, value: trandate }); }
         const tpIso = config.toIso(rec.getValue(B.TAXPOINT_DATE) || trandate);
-        if (!rec.getValue(B.SERVICE_TYPE)) {
+        if (!rec.getValue(B.SERVICE_TYPE) && txn.reportable !== false) {
             const st = txn.services.map((code) => config.getServiceTypeByCode(code)).find(Boolean);
             if (st) { rec.setValue({ fieldId: B.SERVICE_TYPE, value: st.id }); }
         }
@@ -156,7 +160,8 @@ define(['N/error', './idl_vat_constants', './idl_vat_config', './idl_vat_calc', 
             headerDiscount: -Math.abs(calc.toNumber(rec.getValue('discounttotal'))),
             mappings,
             kmk,
-            vatSide: VAT_SIDE[rec.type]
+            vatSide: VAT_SIDE[rec.type],
+            direction: txn.direction
         });
         result.messages.forEach((m) => messages.push(m));
 

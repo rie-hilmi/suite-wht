@@ -218,10 +218,13 @@ had it. Shared objects (setup, Kurs Pajak, tax identity, NITKU branches) now use
 | K3 | Coretax identity: 16-digit TIN, `BuyerDocument` from the ID type, document number for non-TIN buyers, IDTKU from the branch or TIN + 000000. Values are snapshotted on the transaction (`custbody_idl_x_*`). |
 | K4 | All TINs are digits-only and validated (16 / 22 digits; NITKU must start with the owner's NPWP). |
 | K5 | WAPU threshold in the IDL Setup (default 10,000,000), compared with DPP + VAT + PPnBM **in Rupiah**. |
-| K6 | Credit memo → service type RDK, bill credit → RDM; returned invoice defaults from Created From; its faktur number is in `custbody_idl_x_ref_no`. |
+| K6 | **Retur Pajak Keluaran is no longer valid** (only up to January 2026, per your confirmation): credit memos are never flagged for Coretax reporting and have no service type; RDK was removed. Their VAT is still valued at Kurs KMK and adjusted in the GL. Bill credit → RDM; the returned bill defaults from Created From and its faktur number is in `custbody_idl_x_ref_no`. |
 | K7 | Down payment invoice: its own lines. Settlement invoice: the negative down-payment line is spread over the other lines as a discount (DPP reduced); the DP amounts are shown on the body. **Please confirm (open item 2).** |
 | K8 | `CustomDoc` / `CustomDocMonthYear` come from *Supporting Document Number / Period*; Kode Transaksi records can make them mandatory. |
 | D7 / IDWHT | `kursFor()` falls back to the exchange rate only when the subsidiary's base currency is IDR. |
+
+Also fixed in round 2: the Kurs KMK adjustment picked the VAT account by debit/credit side, so a credit memo would
+have adjusted the input VAT account and a bill credit the output VAT account. It now follows output / input VAT.
 
 ### Deviations from the earlier plan
 
@@ -240,7 +243,7 @@ had it. Shared objects (setup, Kurs Pajak, tax identity, NITKU branches) now use
 2. Custom GL plug-in: that custom-line amounts are in the **base currency** (the plug-in assumes so) and the 2.x
    line API (the plug-in supports both setter methods and properties).
 3. Legacy tax: line tax is read from `tax1amt` and the tax code from `taxcode`. SuiteTax is not supported.
-4. XML node names of **DM, RDK and RDM** against the Coretax import templates (FK and DK follow the files
+4. XML node names of **DM and RDM** against the Coretax import templates (FK and DK follow the files
    produced by the previous solution). They are data on the service type: no code change needed.
 5. Default Kode Transaksi: customer → VAT code mapping → WAPU (03 above the threshold) → **04** (DPP Nilai Lain)
    or **01** for luxury goods. Please confirm this matches your tax adviser's reading of PER-1/PJ/2025.

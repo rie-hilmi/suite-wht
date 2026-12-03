@@ -24,7 +24,7 @@ define(['N/currentRecord', 'N/search', 'N/url', 'N/ui/dialog', './lib/idl_vat_co
             if (!entityId) { return; }
             const E = C.ENTITY;
             const v = search.lookupFields({ type: search.Type.ENTITY, id: entityId, columns: [E.VAT_REQUIRED, E.TRX_CODE, E.ADDINFO] });
-            if (txn.direction === 'OUTPUT' && !txn.preview) {
+            if (txn.direction === 'OUTPUT' && !txn.preview && txn.reportable !== false) {
                 rec.setValue({ fieldId: B.REQUIRED, value: v[E.VAT_REQUIRED] === true || v[E.VAT_REQUIRED] === 'T' });
             }
             if (txn.direction === 'OUTPUT') {
@@ -48,7 +48,7 @@ define(['N/currentRecord', 'N/search', 'N/url', 'N/ui/dialog', './lib/idl_vat_co
     const saveRecord = (context) => {
         const rec = context.currentRecord;
         const txn = C.TRANSACTIONS[rec.type];
-        if (!txn || txn.preview || !rec.getValue(B.REQUIRED)) { return true; }
+        if (!txn || txn.preview || txn.reportable === false || !rec.getValue(B.REQUIRED)) { return true; }
         const missing = [];
         if (!rec.getValue(B.SERVICE_TYPE)) { missing.push('Coretax Document Type'); }
         if (rec.getValue(B.TRX_CODE)) {

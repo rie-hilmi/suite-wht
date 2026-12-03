@@ -159,6 +159,8 @@ define([], () => {
      * @param {number} p.idrBaseRate - IDR -> base currency (1 when the base currency is IDR)
      * @param {number} p.basePrecision - decimals of the base currency (0 for IDR, 2 for USD)
      * @param {string} p.vatSide - 'CREDIT' when the transaction credits VAT (invoice, cash sale, bill credit), 'DEBIT' otherwise
+     * @param {string} [p.direction] - 'OUTPUT' (sales, credit memo: output VAT account) or 'INPUT' (bill, bill credit:
+     *                                 input VAT account). Blank = derived from vatSide (invoice / bill).
      * @returns {{lines:Array, totals:object, accounts:Array, dpFlag:string, messages:string[]}}
      */
     const compute = (p) => {
@@ -191,7 +193,9 @@ define([], () => {
             totals.ppnbm = round2(totals.ppnbm + sign * v.ppnbm);
             if (NOT_CHARGED.indexOf(mapping.category) >= 0) { return; }
             totals.vatTxn = round2(totals.vatTxn + taxTxn);
-            const account = p.vatSide === 'CREDIT' ? mapping.vatAccount : mapping.inputVatAccount;
+            // The VAT account depends on output / input VAT, not on the side: a credit memo debits output VAT.
+            const output = p.direction ? p.direction === 'OUTPUT' : p.vatSide === 'CREDIT';
+            const account = output ? mapping.vatAccount : mapping.inputVatAccount;
             const key = String(account || '');
             byAccount[key] = byAccount[key] || { account: key, vatTxn: 0, vatIdr: 0 };
             byAccount[key].vatTxn += taxTxn;

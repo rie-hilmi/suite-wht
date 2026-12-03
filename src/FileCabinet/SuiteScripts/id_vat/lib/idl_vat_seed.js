@@ -7,8 +7,9 @@
  * they contain no account-specific internal IDs. Every column label is an XML node name (see idl_vat_xml.js).
  * Users can copy a search, change a formula or a label and point the service type to the copy - no code change.
  *
- * NOTE: the FK and DK layouts follow the Coretax files produced by the previous solution. The DM, RDK and RDM
+ * NOTE: the FK and DK layouts follow the Coretax files produced by the previous solution. The DM and RDM
  * layouts (root / list / document node names) must be checked against the Coretax import templates.
+ * There is no Retur Pajak Keluaran (credit memo) document: it is no longer reported (valid only up to January 2026).
  *
  * @NApiVersion 2.1
  * @NModuleScope SameAccount
@@ -126,24 +127,6 @@ define([], () => {
                 text('Creditable', "CASE WHEN {custbody_idl_creditable} = 'T' THEN 'Yes' ELSE 'No' END")
             ]
         },
-        customsearch_idl_xml_rdk: {
-            title: 'IDL Coretax XML - Retur Dokumen Lain Keluaran',
-            filters: HEADER_FILTERS(['CustCred'], 'RDK'),
-            columns: [
-                text('DocumentNumber', 'NVL({custbody_idl_faktur_no},{tranid})'),
-                field('ReturnDocumentNumber', 'custbody_idl_x_ref_no'),
-                field('TransactionType', 'custbody_idl_x_doc_trx_c'),
-                field('DocumentType', 'custbody_idl_x_doc_type_c'),
-                field('TransactionDetail', 'custbody_idl_x_trx_code_c'),
-                text('DocumentDate', "TO_CHAR(NVL({custbody_idl_vat_tp_date},{trandate}),'DD-MM-YYYY')"),
-                field('BuyerTIN', 'custbody_idl_x_cp_tin'),
-                field('BuyerTaxpayerName', 'custbody_idl_x_cp_name'),
-                field('BuyerAddress', 'custbody_idl_x_cp_address'),
-                text('ReturnTaxBase', absNum('custbody_idl_dpp_idr')),
-                text('ReturnVAT', absNum('custbody_idl_vat_idr')),
-                text('ReturnSTLG', absNum('custbody_idl_ppnbm_idr'))
-            ]
-        },
         customsearch_idl_xml_rdm: {
             title: 'IDL Coretax XML - Retur Dokumen Lain Masukan',
             filters: HEADER_FILTERS(['VendCred'], 'RDM'),
@@ -189,11 +172,6 @@ define([], () => {
             code: 'DM', name: 'Dokumen Lain Masukan', output: false, transactions: 'vendorbill', search: 'customsearch_idl_xml_dm', sort: 30,
             root: 'InputSpecialDocBulk', list: 'ListOfInputSpecialDoc', doc: 'InputSpecialDoc',
             headSequence: seqOf('customsearch_idl_xml_dm', false).join(', '), rootAttributes: XSI, tinInRoot: true
-        },
-        {
-            code: 'RDK', name: 'Retur Dokumen Lain Keluaran', output: true, transactions: 'creditmemo', search: 'customsearch_idl_xml_rdk', sort: 40,
-            root: 'OutputReturnBulk', list: 'ListOfOutputReturn', doc: 'OutputReturn',
-            headSequence: seqOf('customsearch_idl_xml_rdk', false).join(', '), rootAttributes: XSI, tinInRoot: true
         },
         {
             code: 'RDM', name: 'Retur Dokumen Lain Masukan', output: false, transactions: 'vendorcredit', search: 'customsearch_idl_xml_rdm', sort: 50,
