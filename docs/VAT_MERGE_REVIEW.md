@@ -249,3 +249,15 @@ have adjusted the input VAT account and a bill credit the output VAT account. It
    `ReturnOtherTaxBaseCheck` is `false`: please confirm.
 5. Default Kode Transaksi: customer → VAT code mapping → WAPU (03 above the threshold) → **04** (DPP Nilai Lain)
    or **01** for luxury goods. Please confirm this matches your tax adviser's reading of PER-1/PJ/2025.
+
+## 12. Decisions (round 3)
+
+* **Default Kode Transaksi** (customer → mapping → WAPU 03 → 04, or 01 for luxury goods): confirmed.
+* **Month-end revaluation** of the IDR VAT balance in non-IDR books: phase 2.
+* **Bendaharawan / WAPU accounting** (VAT reported but not collected): set aside.
+* **WHT forms BPSP, BPCY, DDBU:** out of scope.
+* **KOP import list** (`setup-data/kode_objek_pajak_import_template.csv`): codes and descriptions confirmed by the
+  user; 28-499-XX (placeholder) excluded.
+* **Compliance K1–K8:** all implemented (section 11); nothing left to prioritise.
+* Still open: DJP reference lists (units, goods codes, Keterangan Tambahan, Jenis Transaksi / Dokumen) and the
+  RDK / RDM `DocumentType` code; RPM keeps item rows because the DJP template requires them.
